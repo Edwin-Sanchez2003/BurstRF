@@ -942,8 +942,8 @@
         <mxCell id="WqRQkzSHvUjpf0JWD1Tm-56" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-55" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-46">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-55" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Do I still need the backend at all????" vertex="1">
-          <mxGeometry height="50" width="180" x="-1350" y="-540" as="geometry" />
+        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-55" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Do I still need the backend at all????&lt;div&gt;-&amp;gt; NO -&amp;gt; just have the thread spawn from spectrogram view&lt;/div&gt;" vertex="1">
+          <mxGeometry height="78" width="290" x="-1350" y="-540" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

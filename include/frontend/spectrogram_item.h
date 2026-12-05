@@ -12,35 +12,16 @@ class SpectrogramItem : public QQuickPaintedItem
     QML_ELEMENT
 
 public:
-    explicit SpectrogramItem(QQuickItem *parent = nullptr)
-        : QQuickPaintedItem(parent) {}
+    explicit SpectrogramItem(QQuickItem *parent = nullptr);
 
     // Called from QML. Replaces the displayed image and redraws.
-    Q_INVOKABLE void setImage(const QImage &img)
-    {
-        m_image = img;
-        setImplicitWidth(img.width());
-        setImplicitHeight(img.height());
-        //setWidth(img.width());
-        //setHeight(img.height());
-        update();   // schedules a call to paint()
-    }
+    Q_INVOKABLE void setImage(const QImage &img);
 
     // Called from QML. Removes the image and releases its item size (meant to be called when out-of-frame).
-    Q_INVOKABLE void clearImage()
-    {
-        m_image = QImage();
-        setImplicitWidth(0);
-        setImplicitHeight(0);
-        update(); // schedule paint() -> removes image texture
-    }
+    Q_INVOKABLE void clearImage();
 
-    void paint(QPainter* painter) override
-    {
-        if (m_image.isNull())
-            return;
-        painter->drawImage(QPointF(0, 0), m_image);   // draws at natural size (starting from Item's top-left corner), no scaling
-    }
+    // Override the existing paint function to paint the image.
+    void paint(QPainter* painter) override;
 
 private:
     QImage m_image;

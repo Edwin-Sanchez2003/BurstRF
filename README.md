@@ -4,14 +4,16 @@ This application is meant to be an MVP SigMF annotation editor.
 ## TODO
 
 ## file name
-* text box in bottom left corner of screen, for file name.
-* give buffer so it doesn't overlap w/spectrogram.
+* ~~text box in bottom left corner of screen, for file name.~~
+* ~~give buffer so it doesn't overlap w/spectrogram.~~
 
 ## axes
-* limit vertical height to have margins on top and bottom of spectrogram.
+* ~~limit vertical height to have margins on top and bottom of spectrogram.~~
 
 ---
-
+* refactor UI classes -> spectrogram UI class!!!
+* need to fix an issue with some smaller files not loading/crashing -> seems to be related to how spectrograms are generated? Smaller files causing crash because attempts to load more chunks than exists?
+* when tool/spectrogram crashes, an error message should be displayed to the user to copy/paste & send to me...
 * work on efficiency/worker count for generating spectrogram chunks - consistently unrendered frames.
 * maybe a race condition in the spectrogram dB scaling - same file gets different visual ranges each time, unsure why...
 * should add most of the match on the tick marks to burstRF backend -  shouldn't be UI logic...

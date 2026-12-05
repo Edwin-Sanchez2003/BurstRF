@@ -75,7 +75,7 @@ qt_add_qml_module(appBurstRF
 
         # Frontend
         include/frontend/spectrogram_item.h
-        # src/frontend/spectrogram_item.cpp   (add when it exists)
+        src/frontend/spectrogram_item.cpp
 )
 
 set_source_files_properties(qml/theme/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

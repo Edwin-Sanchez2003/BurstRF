@@ -363,7 +363,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="P083uSk-mxDBpn68XPff" name="Current Implementation UML">
-    <mxGraphModel dx="3404" dy="2154" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="3220" dy="2135" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -714,6 +714,19 @@
         </mxCell>
         <mxCell id="IbQIpQI-mb5Ixj6d9StP-7" parent="IbQIpQI-mb5Ixj6d9StP-3" style="rounded=0;whiteSpace=wrap;html=1;" value="Button&lt;div&gt;(pickFile)&lt;/div&gt;" vertex="1">
           <mxGeometry height="60" width="120" x="10" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c7cZZIxsxJl1mTovQH9g-1" edge="1" parent="IbQIpQI-mb5Ixj6d9StP-3" source="IbQIpQI-mb5Ixj6d9StP-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.25;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IbQIpQI-mb5Ixj6d9StP-12">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="70" />
+              <mxPoint x="490" y="328.8" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c7cZZIxsxJl1mTovQH9g-3" connectable="0" parent="c7cZZIxsxJl1mTovQH9g-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="sets Recording for Flickable" vertex="1">
+          <mxGeometry relative="1" x="-0.4615" y="5" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="IbQIpQI-mb5Ixj6d9StP-8" parent="IbQIpQI-mb5Ixj6d9StP-3" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 8;" value="FileDialog&lt;div&gt;(fileDialog)&lt;/div&gt;" vertex="1">
           <mxGeometry height="60" width="120" x="170" y="40" as="geometry" />

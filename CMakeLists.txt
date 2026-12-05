@@ -8,7 +8,7 @@ project(BurstRF VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)              # sigmf_io requires C++23
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickPrivate)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -76,6 +76,8 @@ qt_add_qml_module(appBurstRF
         # Frontend
         include/frontend/spectrogram_item.h
         src/frontend/spectrogram_item.cpp
+        include/frontend/spectrogram_viewer.h
+        src/frontend/spectrogram_viewer.cpp
 )
 
 set_source_files_properties(qml/theme/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -108,6 +110,7 @@ set_target_properties(appBurstRF PROPERTIES
 
 target_link_libraries(appBurstRF
     PRIVATE Qt6::Quick
+            Qt6::QuickPrivate
             kissfft::kissfft-float  # kissfft for std::complex<float>
             sigmf_io::sigmf_io
             BurstRFTheme

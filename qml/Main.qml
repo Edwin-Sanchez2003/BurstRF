@@ -122,7 +122,20 @@ ApplicationWindow {
         border.width: root.spectroBorderWidth
     }
 
+    SpectrogramViewer {
+        id: flick
+        width: 1024  // width of the spectrogram. should be fixed/not changable!!!
+        height: 100 // fit to content of the window, or whatever the user wants...
+        anchors.top: parent.top
+        anchors.topMargin: 40 + root.spectroBorderWidth
+        anchors.bottom: fileDescriptorText.top
+        anchors.bottomMargin: 12 + root.spectroBorderWidth
+        anchors.horizontalCenter: parent.horizontalCenter
+        //anchors.horizontalCenterOffset: (timeAxis.width + 8) / 2
+    }
+
     // A scrollable window with which the spectrogram is displayed.
+    /*
     Flickable {
         id: flick
         width: Math.min(column.implicitWidth, parent.width)
@@ -285,4 +298,5 @@ ApplicationWindow {
             root.loadGeneration++                           // forces every chunk to re-request
         }
     }
+    */
 }

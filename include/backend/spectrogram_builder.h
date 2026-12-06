@@ -21,6 +21,7 @@
  *
  * TODO:
  * Add:
+ * * Set Channel for recording (currently hardcoded...)!!!!
  * * Struct to hold most settings.
  * * Window (Hann, Blackman-Harris)
  * * Colormap (256-entry look-up table viridis, inferno.

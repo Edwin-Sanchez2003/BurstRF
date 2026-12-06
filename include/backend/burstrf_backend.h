@@ -70,7 +70,6 @@ public:
     size_t spectrogramRowCount() const;
 
 signals:
-    // Core Logic Signals - initiate data loading interactions with the UI and other components.
     void recordingLoaded();
     void chunkReady(int64_t index, const QImage &img);
     void requestChunk(int64_t index);   // internal: GUI -> worker

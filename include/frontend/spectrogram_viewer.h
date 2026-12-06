@@ -1,10 +1,9 @@
 #ifndef SPECTROGRAM_VIEWER_H
 #define SPECTROGRAM_VIEWER_H
 
-#include <QtQuick/QQuickItem>
-#include <QtQuick/private/qquickflickable_p.h>
-#include <QtQuick/private/qquickpositioners_p.h>
-#include <QtQuick/private/qquickrepeater_p.h>
+#include <QUrl>
+#include <QString>
+#include <QObject>
 #include <QtQml/qqmlregistration.h>
 
 #include <memory>
@@ -28,24 +27,48 @@
  *  * Have this manage the multi-threading... for now...
  */
 
-class SpectrogramViewer : public QQuickItem
+class SpectrogramViewer : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
+
+    // Properties bind C++ functions to QML elements, allowing them to be updated automatically when a value is changed.
+    Q_PROPERTY(int chunkCount READ chunkCount NOTIFY layoutChanged)
+    Q_PROPERTY(int chunkWidth READ chunkWidth NOTIFY layoutChanged)
+    Q_PROPERTY(int chunkHeight READ chunkHeight NOTIFY layoutChanged)
+    Q_PROPERTY(int rowCount READ rowCount NOTIFY layoutChanged)
+
+    Q_PROPERTY(QString currentFileDescriptor READ currentFileDescriptor NOTIFY currentFileDescriptorChanged)
 public:
-    explicit SpectrogramViewer(QQuickItem *parent = nullptr);
-    ~SpectrogramViewer();
+    explicit SpectrogramViewer(QObject* parent = nullptr);
+
+    // Loads a SigMF Metadata file, given a QUrl.
+    Q_INVOKABLE bool loadFile(const QUrl &url);
+
+    // QML-callable function to get the current recording's file name & other details.
+    QString currentFileDescriptor() const;
+
+    // Clear the SigMF Recording
+    void clearRecording();
+
+    // properties
+    int chunkCount() const { return static_cast<int>(m_spec_builder.chunkCount()); }
+    int chunkWidth() const { return static_cast<int>(m_spec_builder.params().spectrogram_chunk_width()); }
+    int chunkHeight() const { return static_cast<int>(m_spec_builder.params().spectrogram_chunk_height()); }
+    int rowCount() const { return static_cast<int>(m_spec_builder.rowCount()); }
 
 private:
-    // Qt-Based UI Components
-    QQuickFlickable *m_flickable = nullptr;
-    QQuickColumn *m_column = nullptr;
-    QQuickRepeater *m_repeater = nullptr;
+    void initSize(); // sets the UI components' width & height based on the spectrogram builder's params & the recording.
 
+private:
     // BurstRF-specific components
     std::shared_ptr<sigmf_io::Recording> m_recording;
-    burstrf::SpectrogramBuilder spectrogram_builder;
+    burstrf::SpectrogramBuilder m_spec_builder;
+
 signals:
+    // Core Logic Signals - initiate data loading interactions with the UI and other components.
+    void layoutChanged();
+    void currentFileDescriptorChanged();
 };
 
 #endif // SPECTROGRAM_VIEWER_H

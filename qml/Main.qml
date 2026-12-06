@@ -100,9 +100,9 @@ ApplicationWindow {
         fileMode: FileDialog.OpenFile
         nameFilters: ["SigMF Meta files (*.sigmf-meta)", "All files (*)"]
         onAccepted: {
-            if (backend.loadFile(selectedFile)) {
+            if (specViewer.loadFile(selectedFile)) {
                 console.log("Successfully loaded: " + selectedFile)
-                fileDescriptorText.text = backend.currentFileDescriptor
+                fileDescriptorText.text = specViewer.currentFileDescriptor
             } else {
                 console.log("Failed to load file!")
             }
@@ -122,16 +122,32 @@ ApplicationWindow {
         border.width: root.spectroBorderWidth
     }
 
-    SpectrogramViewer {
+
+    // SpectrogramViewer
+    Flickable {
         id: flick
-        width: 1024  // width of the spectrogram. should be fixed/not changable!!!
-        height: 100 // fit to content of the window, or whatever the user wants...
+        width: Math.min(column.width, parent.width)
         anchors.top: parent.top
         anchors.topMargin: 40 + root.spectroBorderWidth
         anchors.bottom: fileDescriptorText.top
         anchors.bottomMargin: 12 + root.spectroBorderWidth
         anchors.horizontalCenter: parent.horizontalCenter
         //anchors.horizontalCenterOffset: (timeAxis.width + 8) / 2
+
+        contentWidth: column.width
+        contentHeight: column.height
+        clip: true
+
+        Column {
+            id: column
+            width: specViewer.chunkWidth
+            height: specViewer.rowCount
+
+            Repeater {
+                model: specViewer.chunkCount
+                // delegates as in your original commented-out code
+            }
+        }
     }
 
     // A scrollable window with which the spectrogram is displayed.

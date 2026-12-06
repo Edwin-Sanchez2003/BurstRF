@@ -4,6 +4,8 @@
 #include <QUrl>
 #include <QString>
 #include <QObject>
+#include <QThread>
+#include <QAtomicInt>
 #include <QtQml/qqmlregistration.h>
 
 #include <memory>
@@ -33,17 +35,20 @@ class SpectrogramViewer : public QObject
     QML_ELEMENT
 
     // Properties bind C++ functions to QML elements, allowing them to be updated automatically when a value is changed.
-    Q_PROPERTY(int chunkCount READ chunkCount NOTIFY layoutChanged)
-    Q_PROPERTY(int chunkWidth READ chunkWidth NOTIFY layoutChanged)
-    Q_PROPERTY(int chunkHeight READ chunkHeight NOTIFY layoutChanged)
-    Q_PROPERTY(int rowCount READ rowCount NOTIFY layoutChanged)
-
+    Q_PROPERTY(int chunkCount READ chunkCount NOTIFY chunkCountChanged)
+    Q_PROPERTY(int rowCount READ rowCount NOTIFY rowCountChanged)
+    Q_PROPERTY(int chunkWidth READ chunkWidth NOTIFY chunkWidthChanged)
+    Q_PROPERTY(int chunkHeight READ chunkHeight NOTIFY chunkHeightChanged)
     Q_PROPERTY(QString currentFileDescriptor READ currentFileDescriptor NOTIFY currentFileDescriptorChanged)
 public:
     explicit SpectrogramViewer(QObject* parent = nullptr);
+    ~SpectrogramViewer() override;
 
     // Loads a SigMF Metadata file, given a QUrl.
     Q_INVOKABLE bool loadFile(const QUrl &url);
+
+    // Identifies which chunks to load & initiates load requests to worker thread.
+    Q_INVOKABLE void handleGenerateView(qreal contentY, qreal flickableHeight);
 
     // QML-callable function to get the current recording's file name & other details.
     QString currentFileDescriptor() const;
@@ -62,10 +67,24 @@ private:
     std::shared_ptr<sigmf_io::Recording> m_recording;
     burstrf::SpectrogramBuilder m_spec_builder;
 
+    // Thread Management
+    QThread m_thread;        // the single worker thread
+    QObject m_worker;        // lives on m_thread; receives requestChunk
+    QAtomicInt m_pending;    // chunks queued or in progress
+
+    // used to pad the loadable range by a factor of the viewable range of the spectrogram view in the GUI.
+    static constexpr qreal BUFFER_RATIO = 0.5;
+
 signals:
     // Core Logic Signals - initiate data loading interactions with the UI and other components.
-    void layoutChanged();
+    void chunkCountChanged();
+    void rowCountChanged();
+    void chunkWidthChanged();
+    void chunkHeightChanged();
     void currentFileDescriptorChanged();
+
+    void requestChunk(int64_t index);
+    void chunkReady(int64_t index, const QImage &img);
 };
 
 #endif // SPECTROGRAM_VIEWER_H

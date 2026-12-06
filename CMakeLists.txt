@@ -8,7 +8,7 @@ project(BurstRF VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)              # sigmf_io requires C++23
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickPrivate)
+find_package(Qt6 REQUIRED COMPONENTS Quick)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -110,7 +110,6 @@ set_target_properties(appBurstRF PROPERTIES
 
 target_link_libraries(appBurstRF
     PRIVATE Qt6::Quick
-            Qt6::QuickPrivate
             kissfft::kissfft-float  # kissfft for std::complex<float>
             sigmf_io::sigmf_io
             BurstRFTheme

@@ -22,17 +22,20 @@ SpectrogramViewer::SpectrogramViewer(QObject* parent)
     // TODO: make a queue for chunks, so that when a user scrolls far beyond the currently viewed
     // chunk, the requested chunk is canceled (otherwise a quick scroll make a lot of chunks to display
     // but the user doesn't actually see them as they've already scrolled past...)
-    connect(this, &SpectrogramViewer::requestChunk, &m_worker, [this](int64_t chunk_index) {
-        //QElapsedTimer timer;
-        //timer.start();
-        QImage img = this->m_spec_builder.generateSpectrogramChunk(chunk_index);
-
-        //qDebug() << "Chunk" << chunk_index << "finished in" << timer.elapsed() << "ms"
-        //         << "| pending after:" << m_pending.loadAcquire() - 1;
-
-        emit chunkReady(chunk_index, img);
-        m_pending.deref();   // always runs, even after an exception
-    });
+    connect(this, &SpectrogramViewer::requestChunk, &m_worker,
+        [this](int64_t chunk_index, int generation) {
+            QImage img;
+            bool current = false;
+            {
+                QMutexLocker lock(&m_builder_mutex);
+                if (generation == m_generation.loadAcquire()) {
+                    img = m_spec_builder.generateSpectrogramChunk(chunk_index);
+                    current = true;
+                }
+            }
+            if (current)
+                emit chunkReady(chunk_index, img);   // emit outside the lock
+        });
 
     m_thread.start();
 }
@@ -48,20 +51,20 @@ SpectrogramViewer::~SpectrogramViewer()
 // Loads a SigMF Metadata file, given a QUrl.
 bool SpectrogramViewer::loadFile(const QUrl &url)
 {
-    // protects threads from pointer changes during execution.
-    if (m_pending.loadAcquire() > 0) {
-        qWarning() << "Cannot load a file while spectrogram chunks are being generated.";
-        return false;
+    // Waits for any in-flight chunk to finish, then invalidates queued requests.
+    {
+        QMutexLocker lock(&m_builder_mutex);
+        m_generation.ref();
+
+        // set recording pointer.
+        this->m_recording = std::make_shared<sigmf_io::Recording>(url.toLocalFile().toStdString());
+
+        // set spectrogrambuilder.
+        this->m_spec_builder.setRecording(this->m_recording);
+
+        // immediately calculate db scale at initial load
+        this->m_spec_builder.computeSetDbScale();
     }
-
-    // set recording pointer.
-    this->m_recording = std::make_shared<sigmf_io::Recording>(url.toLocalFile().toStdString());
-
-    // set spectrogrambuilder.
-    this->m_spec_builder.setRecording(this->m_recording);
-
-    // immediately calculate db scale at initial load
-    this->m_spec_builder.computeSetDbScale();
 
     // tell the GUI that values have been changed.
     emit chunkCountChanged();
@@ -75,8 +78,13 @@ bool SpectrogramViewer::loadFile(const QUrl &url)
 
 void SpectrogramViewer::clearRecording()
 {
-    this->m_recording.reset();
-    this->m_spec_builder.clearRecording();
+    // Waits for any in-flight chunk to finish, then invalidates queued requests.
+    {
+        QMutexLocker lock(&m_builder_mutex);
+        m_generation.ref();
+        this->m_recording.reset();
+        this->m_spec_builder.clearRecording();
+    }
 
     // tell GUI that recording has been cleared.
     emit chunkCountChanged();
@@ -119,6 +127,6 @@ void SpectrogramViewer::handleGenerateView(qreal contentY, qreal flickableHeight
 
     // for each chunk within the [first, last] range, issue a requestChunk(index) command.
     for(int64_t i = first; i <= last; i++)
-        emit requestChunk(i);
+        emit requestChunk(i, m_generation.loadAcquire());
 
 }

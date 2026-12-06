@@ -5,6 +5,7 @@
 #include <QString>
 #include <QObject>
 #include <QThread>
+#include <QMutex>
 #include <QAtomicInt>
 #include <QtQml/qqmlregistration.h>
 
@@ -70,7 +71,8 @@ private:
     // Thread Management
     QThread m_thread;        // the single worker thread
     QObject m_worker;        // lives on m_thread; receives requestChunk
-    QAtomicInt m_pending;    // chunks queued or in progress
+    QMutex m_builder_mutex;   // guards m_spec_builder and m_recording
+    QAtomicInt m_generation;  // bumped on every load; stale requests are dropped
 
     // used to pad the loadable range by a factor of the viewable range of the spectrogram view in the GUI.
     static constexpr qreal BUFFER_RATIO = 0.5;
@@ -83,7 +85,7 @@ signals:
     void chunkHeightChanged();
     void currentFileDescriptorChanged();
 
-    void requestChunk(int64_t index);
+    void requestChunk(int64_t index, int generation);
     void chunkReady(int64_t index, const QImage &img);
 };
 

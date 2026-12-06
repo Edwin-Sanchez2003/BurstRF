@@ -126,7 +126,8 @@ ApplicationWindow {
     // SpectrogramViewer
     Flickable {
         id: flick
-        width: Math.min(column.width, parent.width)
+
+        // Anchor to the center of its parent, fill vertical view.
         anchors.top: parent.top
         anchors.topMargin: 40 + root.spectroBorderWidth
         anchors.bottom: fileDescriptorText.top
@@ -134,9 +135,14 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         //anchors.horizontalCenterOffset: (timeAxis.width + 8) / 2
 
+        // Set width & content based the column's values, which are set based on the spectrogram data.
+        width: Math.min(column.width, parent.width)
         contentWidth: column.width
         contentHeight: column.height
         clip: true
+
+        // TODO: Function to map current flickable view to chunk indices that should be loaded.
+        //function
 
         Column {
             id: column
@@ -145,7 +151,23 @@ ApplicationWindow {
 
             Repeater {
                 model: specViewer.chunkCount
-                // delegates as in your original commented-out code
+
+                onCountChanged: console.log("Chunk Count: " + specViewer.chunkCount)
+
+                SpectrogramItem {
+                    id: spectrogram
+                    width: specViewer.chunkWidth
+                    height: specViewer.chunkHeight
+
+                    // TODO: SpectrogramItem waits for signal from specViewer saying that its
+                    // image should be cleared or loaded.
+
+                    Rectangle {
+                        color: "blue"
+                        width: parent.width
+                        height: parent.height
+                    }
+                }
             }
         }
     }

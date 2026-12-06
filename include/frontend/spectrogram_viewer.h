@@ -58,9 +58,6 @@ public:
     int rowCount() const { return static_cast<int>(m_spec_builder.rowCount()); }
 
 private:
-    void initSize(); // sets the UI components' width & height based on the spectrogram builder's params & the recording.
-
-private:
     // BurstRF-specific components
     std::shared_ptr<sigmf_io::Recording> m_recording;
     burstrf::SpectrogramBuilder m_spec_builder;

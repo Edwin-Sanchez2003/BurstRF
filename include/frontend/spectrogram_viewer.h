@@ -4,9 +4,6 @@
 #include <QUrl>
 #include <QString>
 #include <QObject>
-#include <QThread>
-#include <QMutex>
-#include <QAtomicInt>
 #include <QtQml/qqmlregistration.h>
 
 #include <memory>
@@ -36,10 +33,10 @@ class SpectrogramViewer : public QObject
     QML_ELEMENT
 
     // Properties bind C++ functions to QML elements, allowing them to be updated automatically when a value is changed.
-    Q_PROPERTY(int chunkCount READ chunkCount NOTIFY chunkCountChanged)
-    Q_PROPERTY(int rowCount READ rowCount NOTIFY rowCountChanged)
-    Q_PROPERTY(int chunkWidth READ chunkWidth NOTIFY chunkWidthChanged)
-    Q_PROPERTY(int chunkHeight READ chunkHeight NOTIFY chunkHeightChanged)
+    Q_PROPERTY(size_t chunkCount READ chunkCount NOTIFY chunkCountChanged)
+    Q_PROPERTY(size_t rowCount READ rowCount NOTIFY rowCountChanged)
+    Q_PROPERTY(size_t chunkWidth READ chunkWidth NOTIFY chunkWidthChanged)
+    Q_PROPERTY(size_t chunkHeight READ chunkHeight NOTIFY chunkHeightChanged)
     Q_PROPERTY(QString currentFileDescriptor READ currentFileDescriptor NOTIFY currentFileDescriptorChanged)
 public:
     explicit SpectrogramViewer(QObject* parent = nullptr);
@@ -58,21 +55,17 @@ public:
     void clearRecording();
 
     // properties
-    int chunkCount() const { return static_cast<int>(m_spec_builder.chunkCount()); }
-    int chunkWidth() const { return static_cast<int>(m_spec_builder.params().spectrogram_chunk_width()); }
-    int chunkHeight() const { return static_cast<int>(m_spec_builder.params().spectrogram_chunk_height()); }
-    int rowCount() const { return static_cast<int>(m_spec_builder.rowCount()); }
+    size_t chunkCount() const { return m_spec_builder.chunkCount(); }
+    size_t chunkWidth() const { return m_spec_builder.params().spectrogram_chunk_width(); }
+    size_t chunkHeight() const { return m_spec_builder.params().spectrogram_chunk_height(); }
+    size_t rowCount() const { return m_spec_builder.rowCount(); }
 
 private:
     // BurstRF-specific components
     std::shared_ptr<sigmf_io::Recording> m_recording;
     burstrf::SpectrogramBuilder m_spec_builder;
 
-    // Thread Management
-    QThread m_thread;        // the single worker thread
-    QObject m_worker;        // lives on m_thread; receives requestChunk
-    QMutex m_builder_mutex;   // guards m_spec_builder and m_recording
-    QAtomicInt m_generation;  // bumped on every load; stale requests are dropped
+    int64_t current_first = -1;
 
     // used to pad the loadable range by a factor of the viewable range of the spectrogram view in the GUI.
     static constexpr qreal BUFFER_RATIO = 0.5;
@@ -85,7 +78,7 @@ signals:
     void chunkHeightChanged();
     void currentFileDescriptorChanged();
 
-    void requestChunk(int64_t index, int generation);
+    void requestChunk(int64_t index);
     void chunkReady(int64_t index, const QImage &img);
 };
 

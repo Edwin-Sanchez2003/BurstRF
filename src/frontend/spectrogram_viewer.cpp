@@ -16,55 +16,31 @@ SpectrogramViewer::SpectrogramViewer(QObject* parent)
     // Build worker thread to construct chunks when requested, away from the GUI thread.
     qRegisterMetaType<size_t>("size_t");   // lets queued connections carry size_t
     qRegisterMetaType<int64_t>("int64_t");   // lets queued connections carry size_t
-    m_worker.moveToThread(&m_thread);
 
     // Runs on the worker thread. Qt queues each request to it from the GUI thread.
     // TODO: make a queue for chunks, so that when a user scrolls far beyond the currently viewed
     // chunk, the requested chunk is canceled (otherwise a quick scroll make a lot of chunks to display
     // but the user doesn't actually see them as they've already scrolled past...)
-    connect(this, &SpectrogramViewer::requestChunk, &m_worker,
-        [this](int64_t chunk_index, int generation) {
-            QImage img;
-            bool current = false;
-            {
-                QMutexLocker lock(&m_builder_mutex);
-                if (generation == m_generation.loadAcquire()) {
-                    img = m_spec_builder.generateSpectrogramChunk(chunk_index);
-                    current = true;
-                }
-            }
-            if (current)
-                emit chunkReady(chunk_index, img);   // emit outside the lock
-        });
-
-    m_thread.start();
 }
 
 SpectrogramViewer::~SpectrogramViewer()
-{
-    m_thread.quit();
-    m_thread.wait();   // lets any in-progress chunk finish before members are destroyed
-}
-
+{}
 
 
 // Loads a SigMF Metadata file, given a QUrl.
 bool SpectrogramViewer::loadFile(const QUrl &url)
 {
-    // Waits for any in-flight chunk to finish, then invalidates queued requests.
-    {
-        QMutexLocker lock(&m_builder_mutex);
-        m_generation.ref();
+    // set recording pointer.
+    this->m_recording = std::make_shared<sigmf_io::Recording>(url.toLocalFile().toStdString());
 
-        // set recording pointer.
-        this->m_recording = std::make_shared<sigmf_io::Recording>(url.toLocalFile().toStdString());
+    // set spectrogrambuilder.
+    this->m_spec_builder.setRecording(this->m_recording);
 
-        // set spectrogrambuilder.
-        this->m_spec_builder.setRecording(this->m_recording);
+    // immediately calculate db scale at initial load
+    this->m_spec_builder.computeSetDbScale();
 
-        // immediately calculate db scale at initial load
-        this->m_spec_builder.computeSetDbScale();
-    }
+    // update chunk loader filter.
+    this->current_first = -1;
 
     // tell the GUI that values have been changed.
     emit chunkCountChanged();
@@ -78,13 +54,9 @@ bool SpectrogramViewer::loadFile(const QUrl &url)
 
 void SpectrogramViewer::clearRecording()
 {
-    // Waits for any in-flight chunk to finish, then invalidates queued requests.
-    {
-        QMutexLocker lock(&m_builder_mutex);
-        m_generation.ref();
-        this->m_recording.reset();
-        this->m_spec_builder.clearRecording();
-    }
+
+    this->m_recording.reset();
+    this->m_spec_builder.clearRecording();
 
     // tell GUI that recording has been cleared.
     emit chunkCountChanged();
@@ -125,8 +97,14 @@ void SpectrogramViewer::handleGenerateView(qreal contentY, qreal flickableHeight
     const int64_t last = std::min(static_cast<int>(count) - 1,
                               static_cast<int>(std::floor((contentY + flickableHeight + buffer) / chunkH)));
 
-    // for each chunk within the [first, last] range, issue a requestChunk(index) command.
-    for(int64_t i = first; i <= last; i++)
-        emit requestChunk(i, m_generation.loadAcquire());
+    // no change in current chunks = no updates on chunks to load.
+    if (this->current_first == first) return;
+    this->current_first = first;
+    qDebug() << "Current First: " << this->current_first << ", First: " << first;
 
+    // for each chunk within the [first, last] range, issue a requestChunk(index) command.
+    for(int64_t i = first; i <= last; i++) {
+        QImage img = m_spec_builder.generateSpectrogramChunk(i);
+        emit chunkReady(i, img);
+    }
 }

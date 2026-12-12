@@ -8,6 +8,12 @@
 int main(int argc, char *argv[])
 {
 
+    // Get Debugging Messages to appear.
+    qputenv("QT_LOGGING_RULES",
+            "*.debug=false;default.debug=true;qml.debug=true");
+    qputenv("QT_FORCE_STDERR_LOGGING", "1");
+    qputenv("QT_ASSUME_STDERR_HAS_CONSOLE", "1");
+
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine engine;
 

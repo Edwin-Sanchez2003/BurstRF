@@ -27,6 +27,12 @@
  *  TODO:
  *  * Add in Q_PROPERTIES wherever necessary!!!
  *  * Have this manage the multi-threading... for now...
+ *  * Rename to SpectrogramManager/SpectrogramBackend -> makes more sense.
+ *  * Ccrolling quickly schedules too many calls to the spectrogram generation thread. To resolve this, we need to
+ *    stop relying on the signal queue to be the source of truth for generating spectrogram chunks, and instead have
+ *    the worker thread manage a queue of chunks to build. Between building chunks, it should check if the list has
+ *    deviated/changed, then only build the current view. SO the GUI thread passes the current view each call, and
+ *    the thread builds whatever hasn't been built yet, based on its current state.
  */
 
 class SpectrogramViewer : public QObject
@@ -63,6 +69,7 @@ public:
     size_t chunkCount() const { return m_spec_builder.chunkCount(); }
     size_t chunkWidth() const { return m_spec_builder.params().spectrogram_chunk_width(); }
     size_t chunkHeight() const { return m_spec_builder.params().spectrogram_chunk_height(); }
+    Q_INVOKABLE size_t chunkRows(size_t chunk_index) const;
     size_t rowCount() const { return m_spec_builder.rowCount(); }
 
 private:

@@ -117,6 +117,17 @@ QString SpectrogramViewer::currentFileDescriptor() const
     return QString::fromStdString(file_descriptor);
 }
 
+// used by QML SpectrogramItem delegate to get the height of the chunk.
+size_t SpectrogramViewer::chunkRows(size_t chunk_index) const
+{
+    const size_t chunkHeight = m_spec_builder.params().spectrogram_chunk_height();
+    const size_t totalRows   = m_spec_builder.rowCount();
+    const size_t start       = chunk_index * chunkHeight;
+
+    if (start >= totalRows) return 0;
+    return std::min(chunkHeight, totalRows - start);
+}
+
 
 // used to convert the current contentY of the view & the height of the spectrogram to a set of chunks to render.
 // contentY: corresponds to the top left corner's y-index value for the flickable's content (ie. how far the user's scrolled down).

@@ -127,10 +127,28 @@ ApplicationWindow {
                 delegate: SpectrogramItem {
                     id: chunk
                     width: specViewer.chunkWidth
-                    height: specViewer.chunkHeight
+                    height: { specViewer.rowCount; return specViewer.chunkRows(index) }
                 }
             }
         }
+    }
+
+    // Vertical scrollbar, placed outside the spectrogram frame.
+    ScrollBar {
+        id: vbar
+        orientation: Qt.Vertical
+        policy: ScrollBar.AlwaysOn
+        active: true
+
+        // Bind to the flickable's vertical scroll state.
+        size: flick.visibleArea.heightRatio
+        position: flick.visibleArea.yPosition
+        onPositionChanged: if (pressed) flick.contentY = position * flick.contentHeight
+
+        anchors.top: flick.top
+        anchors.bottom: flick.bottom
+        anchors.left: spectroFrame.right
+        anchors.leftMargin: 4
     }
 
     Connections {

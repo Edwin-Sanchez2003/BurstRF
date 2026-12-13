@@ -48,6 +48,9 @@ public:
     // Identifies which chunks to load & initiates load requests to worker thread.
     Q_INVOKABLE void handleGenerateView(qreal contentY, qreal flickableHeight);
 
+    // Reset the current view
+    Q_INVOKABLE void resetCurrentView() { this->current_chunks.clear(); }
+
     // QML-callable function to get the current recording's file name & other details.
     QString currentFileDescriptor() const;
 
@@ -65,10 +68,14 @@ private:
     std::shared_ptr<sigmf_io::Recording> m_recording;
     burstrf::SpectrogramBuilder m_spec_builder;
 
-    int64_t current_first = -1;
+    // tracks the currently displayed chunks as indices.
+    std::set<size_t> current_chunks;
 
     // used to pad the loadable range by a factor of the viewable range of the spectrogram view in the GUI.
     static constexpr qreal BUFFER_RATIO = 0.5;
+
+    // used to convert the current contentY of the view & the height of the spectrogram to a set of chunks to render.
+    std::set<size_t> viewToChunks(qreal contentY, qreal flickableHeight) const;
 
 signals:
     // Core Logic Signals - initiate data loading interactions with the UI and other components.
@@ -78,8 +85,9 @@ signals:
     void chunkHeightChanged();
     void currentFileDescriptorChanged();
 
-    void requestChunk(int64_t index);
-    void chunkReady(int64_t index, const QImage &img);
+    void requestChunk(size_t index);
+    void chunkReady(size_t index, const QImage &img);
+    void clearChunk(size_t index);
 };
 
 #endif // SPECTROGRAM_VIEWER_H

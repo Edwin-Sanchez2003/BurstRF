@@ -5,9 +5,26 @@
 #include <QLocale>
 #include <QDebug>
 
+#include <set>
 #include <memory>
+#include <cstdint>
+#include <iterator>
+#include <algorithm>
 #include "sigmf_io/recording.h"
 #include "backend/spectrogram_builder.h"
+
+
+namespace burstrf {
+
+// define the subtraction operator between two sets - `result` is everything in a that is NOT in b.
+std::set<size_t> operator-(const std::set<size_t>& a, const std::set<size_t>& b) {
+    std::set<size_t> result;
+    std::set_difference(a.begin(), a.end(), b.begin(), b.end(),
+                        std::inserter(result, result.end()));
+    return result;
+}
+
+} // end burstrf namespace
 
 
 SpectrogramViewer::SpectrogramViewer(QObject* parent)
@@ -38,9 +55,6 @@ bool SpectrogramViewer::loadFile(const QUrl &url)
 
     // immediately calculate db scale at initial load
     this->m_spec_builder.computeSetDbScale();
-
-    // update chunk loader filter.
-    this->current_first = -1;
 
     // tell the GUI that values have been changed.
     emit chunkCountChanged();
@@ -82,29 +96,66 @@ QString SpectrogramViewer::currentFileDescriptor() const
 }
 
 
-// Identifies which chunks to load & initiates load requests to worker thread.
-void SpectrogramViewer::handleGenerateView(qreal contentY, qreal flickableHeight)
+// used to convert the current contentY of the view & the height of the spectrogram to a set of chunks to render.
+// contentY: corresponds to the top left corner's y-index value for the flickable's content (ie. how far the user's scrolled down).
+// flickableHeight: corresponds to the viewable height of the flickable.
+std::set<size_t> SpectrogramViewer::viewToChunks(const qreal contentY, const qreal flickableHeight) const
 {
-    // convert chunk height and count to qreal values.
-    // exit early if the values are ever outside a valid range.
-    const qreal chunkH = static_cast<qreal>(m_spec_builder.params().spectrogram_chunk_height());
-    const qreal count = static_cast<qreal>(m_spec_builder.chunkCount());
+    const qreal chunkHeight = static_cast<qreal>(m_spec_builder.params().spectrogram_chunk_height());
+    const size_t chunkCount = m_spec_builder.chunkCount();
     const qreal buffer = flickableHeight * this->BUFFER_RATIO;
-    if (chunkH <= 0 || count <= 0 || flickableHeight <= 0) return;
 
-    // find the index of the first & last chunks within the current viewing range.
-    const int64_t first = std::max(0, static_cast<int>(std::floor((contentY - buffer) / chunkH)));
-    const int64_t last = std::min(static_cast<int>(count) - 1,
-                              static_cast<int>(std::floor((contentY + flickableHeight + buffer) / chunkH)));
+    // return the empty set if the chunk count is zero (avoids underflow)
+    if (chunkCount == 0) return {};
 
-    // no change in current chunks = no updates on chunks to load.
-    if (this->current_first == first) return;
-    this->current_first = first;
-    qDebug() << "Current First: " << this->current_first << ", First: " << first;
+    const size_t maxIndex = chunkCount - 1;
 
-    // for each chunk within the [first, last] range, issue a requestChunk(index) command.
-    for(int64_t i = first; i <= last; i++) {
-        QImage img = m_spec_builder.generateSpectrogramChunk(i);
-        emit chunkReady(i, img);
+    // Clamp in floating point before converting, so negative values never reach size_t.
+    // clamped to [0, maxIndex]
+    const qreal firstF = std::clamp(std::floor((contentY - buffer) / chunkHeight),
+                                    qreal{0}, static_cast<qreal>(maxIndex));
+    const qreal lastF = std::clamp(std::floor((contentY + flickableHeight + buffer) / chunkHeight),
+                                   qreal{0}, static_cast<qreal>(maxIndex));
+
+    // cast to size_t datatype for spectrogrambuilder.
+    const size_t first = static_cast<size_t>(firstF);
+    const size_t last  = static_cast<size_t>(lastF);
+
+    // build set to represent the current spectrogram flickable state.
+    std::set<size_t> chunk_indices;
+    for (size_t i = first; i <= last; ++i)
+        chunk_indices.insert(i);
+    return chunk_indices;
+}
+
+
+// Identifies which chunks to load & initiates load requests to worker thread.
+void SpectrogramViewer::handleGenerateView(const qreal contentY, const qreal flickableHeight)
+{
+    // 1. convert contentY & flickableHeight to a set of chunks.
+    std::set<size_t> new_chunks = this->viewToChunks(contentY, flickableHeight);
+
+    // 2. check if that set equals the current set of chunks. If yes, no change - return.
+    if (new_chunks == this->current_chunks) return;
+
+    // If no, then:
+
+    // 3. calculate the differences between each set.
+    using burstrf::operator-;
+    std::set<size_t> current_minus_new = this->current_chunks - new_chunks;
+    std::set<size_t> new_minus_current = new_chunks - this->current_chunks;
+
+    // 4. Clear the chunks that are no longer in the set (current_minus_new)
+    for(size_t chunk_index : current_minus_new) {
+        emit clearChunk(chunk_index);
     }
+
+    // 5. Build the chunks that have been newly added to the set (new_minus_current).
+    for(size_t chunk_index : new_minus_current) {
+        QImage img = m_spec_builder.generateSpectrogramChunk(chunk_index);
+        emit chunkReady(chunk_index, img);
+    }
+
+    // 6. Set the current chunks.
+    this->current_chunks = std::move(new_chunks);
 }

@@ -73,6 +73,7 @@ ApplicationWindow {
                 fileDescriptorText.text = specViewer.currentFileDescriptor
                 flick.contentY = 0
                 flick.returnToBounds()
+                specViewer.resetCurrentView()
                 specViewer.handleGenerateView(flick.contentY, flick.height)
             } else {
                 console.log("Failed to load file!")
@@ -138,6 +139,15 @@ ApplicationWindow {
             console.log("onChunkReady: " + chunkIndex)
             const item = repeater.itemAt(chunkIndex)
             if (item) item.setImage(img)
+        }
+    }
+
+    Connections {
+        target: specViewer
+        function onClearChunk(chunkIndex) {
+            console.log("onClearChunk: " + chunkIndex)
+            const item = repeater.itemAt(chunkIndex)
+            if (item) item.clearImage(chunkIndex)
         }
     }
 }

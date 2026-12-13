@@ -147,7 +147,7 @@ ApplicationWindow {
         function onClearChunk(chunkIndex) {
             console.log("onClearChunk: " + chunkIndex)
             const item = repeater.itemAt(chunkIndex)
-            if (item) item.clearImage(chunkIndex)
+            if (item) item.clearImage()
         }
     }
 }

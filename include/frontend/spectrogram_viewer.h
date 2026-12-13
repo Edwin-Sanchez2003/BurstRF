@@ -4,6 +4,8 @@
 #include <QUrl>
 #include <QString>
 #include <QObject>
+#include <QThread>
+#include <QImage>
 #include <QtQml/qqmlregistration.h>
 
 #include <memory>
@@ -77,6 +79,10 @@ private:
     // used to convert the current contentY of the view & the height of the spectrogram to a set of chunks to render.
     std::set<size_t> viewToChunks(qreal contentY, qreal flickableHeight) const;
 
+    // Threading variables
+    QThread m_thread;
+    QObject m_worker;
+
 signals:
     // Core Logic Signals - initiate data loading interactions with the UI and other components.
     void chunkCountChanged();
@@ -85,9 +91,9 @@ signals:
     void chunkHeightChanged();
     void currentFileDescriptorChanged();
 
-    void requestChunk(size_t index);
-    void chunkReady(size_t index, const QImage &img);
-    void clearChunk(size_t index);
+    void requestChunk(size_t chunk_index);
+    void chunkReady(size_t chunk_index, const QImage &img);
+    void clearChunk(size_t chunk_index);
 };
 
 #endif // SPECTROGRAM_VIEWER_H

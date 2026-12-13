@@ -2,6 +2,9 @@
 
 #include <QUrl>
 #include <QObject>
+#include <QObject>
+#include <QThread>
+#include <QImage>
 #include <QLocale>
 #include <QDebug>
 
@@ -32,16 +35,35 @@ SpectrogramViewer::SpectrogramViewer(QObject* parent)
 {
     // Build worker thread to construct chunks when requested, away from the GUI thread.
     qRegisterMetaType<size_t>("size_t");   // lets queued connections carry size_t
-    qRegisterMetaType<int64_t>("int64_t");   // lets queued connections carry size_t
+
+    // A plain QObject is enough to host the connection on the worker thread.
+    this->m_worker.moveToThread(&m_thread);
 
     // Runs on the worker thread. Qt queues each request to it from the GUI thread.
     // TODO: make a queue for chunks, so that when a user scrolls far beyond the currently viewed
     // chunk, the requested chunk is canceled (otherwise a quick scroll make a lot of chunks to display
     // but the user doesn't actually see them as they've already scrolled past...)
+
+    // GUI -> worker: the receiver context is m_worker, which lives on m_thread,
+    // so the lambda runs on the worker thread and the call is queued.
+    connect(this, &SpectrogramViewer::requestChunk, &m_worker,
+            [this](size_t chunk_index) {
+                // Runs on the worker thread.
+                const QImage img = m_spec_builder.generateSpectrogramChunk(chunk_index);
+
+                // Worker -> GUI: emitting from here queues delivery to this object's thread.
+                emit chunkReady(chunk_index, img);
+            });
+
+    m_thread.start();
 }
 
 SpectrogramViewer::~SpectrogramViewer()
-{}
+{
+    m_thread.requestInterruption();  // lets long renders bail out early if they check
+    m_thread.quit();
+    m_thread.wait();
+}
 
 
 // Loads a SigMF Metadata file, given a QUrl.
@@ -152,8 +174,7 @@ void SpectrogramViewer::handleGenerateView(const qreal contentY, const qreal fli
 
     // 5. Build the chunks that have been newly added to the set (new_minus_current).
     for(size_t chunk_index : new_minus_current) {
-        QImage img = m_spec_builder.generateSpectrogramChunk(chunk_index);
-        emit chunkReady(chunk_index, img);
+        emit requestChunk(chunk_index);
     }
 
     // 6. Set the current chunks.

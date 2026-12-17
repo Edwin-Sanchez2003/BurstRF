@@ -172,7 +172,6 @@ void SpectrogramViewer::handleGenerateView(const qreal contentY, const qreal fli
     if (new_chunks == this->current_chunks) return;
 
     // If no, then:
-
     // 3. calculate the differences between each set.
     using burstrf::operator-;
     std::set<size_t> current_minus_new = this->current_chunks - new_chunks;

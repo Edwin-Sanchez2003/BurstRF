@@ -75,6 +75,11 @@ ApplicationWindow {
                 flick.returnToBounds()
                 specViewer.resetCurrentView()
                 specViewer.handleGenerateView(flick.contentY, flick.height)
+                freqAxis.sampleRateSps = specViewer.sampleRateSps
+                freqAxis.centerHz = specViewer.centerFrequencyHz
+                timeAxis.scrollOffsetPx = flick.contentY
+                timeAxis.viewportPx = flick.height
+                timeAxis.msPerRow = specViewer.msPerRow
             } else {
                 console.log("Failed to load file!")
             }
@@ -92,6 +97,34 @@ ApplicationWindow {
         border.width: Theme.spectroBorderWidth
     }
 
+    FrequencyAxis {
+        id: freqAxis
+        sampleRateSps: specViewer.sampleRateSps
+        centerHz: specViewer.centerFrequencyHz
+
+        width: flick.width
+
+        // Anchor to center top of screen, above flickable.
+        anchors.top: parent.top
+        anchors.topMargin: 10
+        anchors.bottom: flick.top
+        anchors.horizontalCenter: parent.horizontalCenter
+    }
+
+    TimeAxis {
+        id: timeAxis
+        scrollOffsetPx: flick.contentY
+        viewportPx: flick.height
+        msPerRow: specViewer.msPerRow
+
+        height: flick.height
+
+        anchors.top: flick.top
+        anchors.bottom: flick.bottom
+        anchors.right: flick.left
+        anchors.rightMargin: + Theme.spectroBorderWidth
+    }
+
     // SpectrogramViewer
     Flickable {
         id: flick
@@ -102,7 +135,7 @@ ApplicationWindow {
         anchors.bottom: fileDescriptorText.top
         anchors.bottomMargin: 12 + Theme.spectroBorderWidth
         anchors.horizontalCenter: parent.horizontalCenter
-        //anchors.horizontalCenterOffset: (timeAxis.width + 8) / 2
+        anchors.horizontalCenterOffset: (timeAxis.width + 8) / 2
 
         // Set width & content based the column's values, which are set based on the spectrogram data.
         width: Math.min(column.width, parent.width)
@@ -112,7 +145,7 @@ ApplicationWindow {
 
         // TODO: Function to map current flickable view to chunk indices that should be loaded,
         // and handle generating chunks and firing the necessary signals.
-        onContentYChanged: specViewer.handleGenerateView(flick.contentY, flick.height)
+        onContentYChanged: { specViewer.handleGenerateView(flick.contentY, flick.height); timeAxis.scrollOffsetPx = flick.contentY; }
         Component.onCompleted: specViewer.handleGenerateView(flick.contentY, flick.height)
 
         Column {

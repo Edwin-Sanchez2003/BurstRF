@@ -8,6 +8,7 @@
 #include <QImage>
 #include <QtQml/qqmlregistration.h>
 
+#include <queue>
 #include <memory>
 #include <sigmf_io/recording.h>
 #include "backend/spectrogram_builder.h"
@@ -46,6 +47,11 @@ class SpectrogramViewer : public QObject
     Q_PROPERTY(size_t chunkWidth READ chunkWidth NOTIFY chunkWidthChanged)
     Q_PROPERTY(size_t chunkHeight READ chunkHeight NOTIFY chunkHeightChanged)
     Q_PROPERTY(QString currentFileDescriptor READ currentFileDescriptor NOTIFY currentFileDescriptorChanged)
+
+    // Visual Helpers
+    Q_PROPERTY(double centerFrequencyHz READ centerFrequencyHz NOTIFY centerFrequencyHzChanged)
+    Q_PROPERTY(double sampleRateSps READ sampleRateSps NOTIFY sampleRateSpsChanged)
+    Q_PROPERTY(double msPerRow READ msPerRow NOTIFY msPerRowChanged)
 public:
     explicit SpectrogramViewer(QObject* parent = nullptr);
     ~SpectrogramViewer() override;
@@ -69,8 +75,14 @@ public:
     size_t chunkCount() const { return m_spec_builder.chunkCount(); }
     size_t chunkWidth() const { return m_spec_builder.params().spectrogram_chunk_width(); }
     size_t chunkHeight() const { return m_spec_builder.params().spectrogram_chunk_height(); }
-    Q_INVOKABLE size_t chunkRows(size_t chunk_index) const;
     size_t rowCount() const { return m_spec_builder.rowCount(); }
+
+    Q_INVOKABLE size_t chunkRows(size_t chunk_index) const;
+
+    double sampleRateSps() const;
+    double centerFrequencyHz() const;
+    double msPerRow() const;
+
 
 private:
     // BurstRF-specific components
@@ -97,6 +109,11 @@ signals:
     void chunkWidthChanged();
     void chunkHeightChanged();
     void currentFileDescriptorChanged();
+
+    void sampleRateSpsChanged();
+    void centerFrequencyHzChanged();
+    void msPerRowChanged();
+
 
     void requestChunk(size_t chunk_index);
     void chunkReady(size_t chunk_index, const QImage &img);

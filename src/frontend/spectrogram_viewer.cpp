@@ -190,3 +190,30 @@ void SpectrogramViewer::handleGenerateView(const qreal contentY, const qreal fli
     // 6. Set the current chunks.
     this->current_chunks = std::move(new_chunks);
 }
+
+
+double SpectrogramViewer::sampleRateSps() const
+{
+    if(!this->m_recording) return 1.0;
+    std::optional<double> sample_rate = this->m_recording->meta.global.sample_rate();
+    if(sample_rate.has_value())
+        return sample_rate.value();
+    return 1.0;
+}
+
+
+double SpectrogramViewer::centerFrequencyHz() const
+{
+    if(!this->m_recording) return 0.0;
+    std::optional<double> center_freq = this->m_recording->meta.capture_at(0).frequency();
+    if(center_freq.has_value())
+        return center_freq.value();
+    return 0.0;
+}
+
+double SpectrogramViewer::msPerRow() const
+{
+    if(!this->m_recording) return 0.0256;
+    return static_cast<double>(this->m_spec_builder.params().nperseg()) * 1'000.0 / this->sampleRateSps();
+}
+

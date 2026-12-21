@@ -80,6 +80,7 @@ ApplicationWindow {
                 timeAxis.scrollOffsetPx = flick.contentY
                 timeAxis.viewportPx = flick.height
                 timeAxis.msPerRow = specViewer.msPerRow
+                overlay.generateExampleBoxes(100)
             } else {
                 console.log("Failed to load file!")
             }
@@ -182,6 +183,109 @@ ApplicationWindow {
         anchors.bottom: flick.bottom
         anchors.left: spectroFrame.right
         anchors.leftMargin: 4
+    }
+
+    // Put second Flickable that maps to size & shape of the Spectrogram Flickable.
+    // Each list item is an annotation - each annotation
+    // Overlay that sits exactly on top of 'flick' and mirrors its scrolling.
+    Flickable {
+        id: overlay
+
+        // Same geometry as 'flick'
+        x: flick.x
+        y: flick.y
+        width: flick.width
+        height: flick.height
+
+        // Same content space as 'flick'
+        contentWidth: flick.contentWidth
+        contentHeight: flick.contentHeight
+
+        // Follow the background scroll position
+        contentX: flick.contentX
+        contentY: flick.contentY
+
+        // Pass all input through to 'flick' underneath:
+        // a disabled item receives no mouse/touch events, so 'flick' gets every drag and wheel event.
+        enabled: false
+        interactive: false
+        clip: true
+
+        // ---- Box data: MUST be sorted by y ascending ----
+        // Each entry: { x, y, width, height }
+        property var boxes: []
+        // Large boxes: maxBoxHeight must be an upper bound on every box's height.
+        // If a box is taller than that value, it can disappear at the top edge of the viewport!!!!
+        property real maxBoxHeight: 0
+
+        // First index whose y >= v (binary search)
+        function lowerBound(v) {
+            var lo = 0, hi = boxes.length;
+            while (lo < hi) {
+                var mid = (lo + hi) >> 1;
+                if (boxes[mid].y < v) lo = mid + 1;
+                else hi = mid;
+            }
+            return lo;
+        }
+
+        // Recompute which boxes are instantiated for the current viewport
+        function refresh() {
+            if (boxes.length === 0) {
+                boxRepeater.model = [];
+                return;
+            }
+            var top = contentY;
+            var bottom = contentY + height;
+            // A box starting above 'top' may still reach into the view,
+            // so begin the search maxBoxHeight above the viewport.
+            var start = lowerBound(top - maxBoxHeight);
+            var end = lowerBound(bottom);
+            boxRepeater.model = boxes.slice(start, end);
+        }
+
+        onContentYChanged: refresh()
+        onHeightChanged: refresh()
+        onBoxesChanged: refresh()
+
+        // Only the boxes near the viewport exist as objects
+        Repeater {
+            id: boxRepeater
+            model: []
+
+            delegate: Rectangle {
+                required property var modelData
+
+                x: modelData.x
+                y: modelData.y
+                width: modelData.width
+                height: modelData.height
+
+                color: Qt.rgba(1, 0, 0, 0.25)     // translucent red body
+                border.color: "red"                // solid red border
+                border.width: 2
+            }
+        }
+
+        // ---- Example data ----
+        function generateExampleBoxes(count) {
+            var list = [];
+            var y = 50;
+            var maxH = 0;
+            for (var i = 0; i < count; ++i) {
+                var h = 40 + Math.random() * 120;
+                var w = 80 + Math.random() * 200;
+                var x = Math.random() * Math.max(0, flick.contentWidth - w);
+                list.push({ x: x, y: y, width: w, height: h });
+                maxH = Math.max(maxH, h);
+                // Advance y so the list stays sorted; gaps keep boxes apart
+                y += 20 + Math.random() * 150;
+            }
+            maxBoxHeight = maxH;
+            boxes = list;   // triggers refresh() via onBoxesChanged
+        }
+
+        Component.onCompleted: generateExampleBoxes(10)
     }
 
     Connections {

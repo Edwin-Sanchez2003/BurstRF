@@ -363,7 +363,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="P083uSk-mxDBpn68XPff" name="Current Implementation UML">
-    <mxGraphModel dx="3254" dy="2062" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="3073" dy="2035" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -776,45 +776,6 @@
         <mxCell id="AvXWkN93hGONXPENjD4E-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;UI TODO&lt;/h1&gt;&lt;p&gt;* &lt;b&gt;You need to map the interactions of the QML components so you can design their View classes in C++ properly &amp;amp; know what will get called when (set at runtime vs. set at instantiation).&lt;/b&gt;&lt;/p&gt;&lt;p&gt;* move all UI (QML) types to UI folder.&lt;/p&gt;&lt;p&gt;* move all backend (normal C++) types to backend folder.&lt;/p&gt;&lt;p&gt;-&amp;gt;&lt;/p&gt;&lt;p&gt;* view/&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;include/&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;src/&lt;br&gt;&lt;/p&gt;&lt;p&gt;* backend/&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;include/&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;src/&lt;br&gt;&lt;/p&gt;&lt;p&gt;* Convert FrequencyAxis.qml to C++.&lt;/p&gt;&lt;p&gt;* Convert TimeAxis.qml to C++.&lt;/p&gt;&lt;p&gt;* Move Rectangle (spectroFrame) and Flickable (flick) and all child objects into it&#39;s own QML file (or convert to C++ objects).&lt;/p&gt;&lt;p&gt;* Convert main math into C++ functionality.&lt;/p&gt;&lt;p&gt;* Subclass QML types in C++ and only expose function calls &amp;amp; themes to QML.&lt;/p&gt;&lt;p&gt;* Make BurstRFBackend a singleton.&lt;/p&gt;" vertex="1">
           <mxGeometry height="560" width="330" x="1180" y="-995" as="geometry" />
         </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-1" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SpectrogramViewer : QQuickItem" vertex="1">
-          <mxGeometry height="268" width="480" x="690" y="-738" as="geometry" />
-        </mxCell>
-        <mxCell id="c7cZZIxsxJl1mTovQH9g-6" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- Flickable flickable" vertex="1">
-          <mxGeometry height="26" width="480" y="26" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-2" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- Column column" vertex="1">
-          <mxGeometry height="26" width="480" y="52" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-13" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- Repeater repeater" vertex="1">
-          <mxGeometry height="26" width="480" y="78" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-14" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- std::shared_ptr&amp;lt;sigmf_io::Recording&amp;gt; recording" vertex="1">
-          <mxGeometry height="26" width="480" y="104" as="geometry" />
-        </mxCell>
-        <mxCell id="c7cZZIxsxJl1mTovQH9g-5" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- SpectrogramBuilder spec_builder" vertex="1">
-          <mxGeometry height="26" width="480" y="130" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-3" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;labelPerimeter=1;" value="" vertex="1">
-          <mxGeometry height="8" width="480" y="156" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-4" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ bool is_chunk_visible(size_t chunk_index)" vertex="1">
-          <mxGeometry height="26" width="480" y="164" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-15" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ void update_visible_range()" vertex="1">
-          <mxGeometry height="26" width="480" y="190" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-16" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ set_content_size()" vertex="1">
-          <mxGeometry height="26" width="480" y="216" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-43" parent="WqRQkzSHvUjpf0JWD1Tm-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ set_recording_update_view(std::shared_ptr&amp;lt;sigmf_io::Recording)" vertex="1">
-          <mxGeometry height="26" width="480" y="242" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-5" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;UI Sync Notes&lt;/h1&gt;&lt;p&gt;Frontend Jobs:&lt;/p&gt;&lt;p&gt;1. Hold theme information (colors, borders, etc).&lt;/p&gt;&lt;p&gt;2. Establish layout information (based on backend content - locations, container sizes, etc).&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- sometimes dependent on content/backend info.&lt;br&gt;&lt;/p&gt;&lt;p&gt;3. For the spectrogram, maintain the chunk loading logic based on user input (should really be backend/C++ component logic, not shown out here).&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;NOTE: UI elements with complex logic should use inheritance &amp;amp; be written in C++, but instantiated on the QML side of the house.&lt;/p&gt;&lt;p&gt;TODO: decide if connections should stay on QML side or should be in some sort of C++ logic...&lt;/p&gt;&lt;p&gt;QUESTION: Who owns the logic of setting a SpectrogramItem when it appears inView and/or leaves view?&lt;/p&gt;&lt;p&gt;Thoughts:&lt;/p&gt;&lt;p&gt;Slowly coming to the conclusion that most of the logic should live in C++, and only things such as the color and anchors should be set in QML.&lt;/p&gt;&lt;p&gt;Towards that end, some QML container sizes are dependent on each other, while the spectrogram&#39;s size is fixed. I will need to decide how the fixed spectrogram size should be squared with the dynamic layout of QML. So far I can think of 2 cases:&lt;/p&gt;&lt;p&gt;1. WIDTH of the outer container is LARGER or equal to the size of the spectrogram width. In this case, the width of the flickable is set simply the width of the spectrogram contents - it does NOT stretch to fit its container past the spectrogram width.&lt;/p&gt;&lt;p&gt;2. WIDTH of the outer container is SMALLER than the size of the SpectrogramFlickable. In this case, the contents will for now be clipped evenly on both ends.&lt;/p&gt;&lt;p&gt;* Height doesn&#39;t matter - let user set from QML (default to fit the container).&lt;/p&gt;&lt;p&gt;* Everything else can be driven in QML by UI elements dynamic binding.&lt;/p&gt;&lt;p&gt;Conclusion: All of the elements within the flickable need to be driven by spectrogram logic, not QML element logic - it just needs to respond to its surroundings in some predefined ways.&lt;/p&gt;&lt;p&gt;Another way of saying it is: SpectrogramFlickable is a UI component that is slightly less flexible than a normal flickable, with its shape largely driven by its contents.&lt;/p&gt;&lt;p&gt;* Update SpectrogramView to directly couple to SpectrogramView.&lt;/p&gt;&lt;p&gt;* SpectrogramView should drive access to spectrogrambuilder.&lt;/p&gt;&lt;p&gt;* SpectrogramView should control the logic to set spectrogramItems based on its current window, using the spectrogram builder. (ie. figure out which indexes to update based on the current window position it handles checking positions and then queues spectrogram chunk loading instead of each item requesting things themselves like it&#39;s currently written).&lt;/p&gt;&lt;p&gt;Concrete Tasks:&lt;/p&gt;&lt;p&gt;&lt;b&gt;* burstrf backend owns a shared_ptr to a recording loaded on button press and passes it to SpectrogramView (emits signal to pass the ptr to it). At that point SpectrogramView owns the remaining logic for building the view within the context of a QML flickable/element/Item/container.&lt;/b&gt;&lt;/p&gt;&lt;p&gt;&lt;strike&gt;1. Reconstruct basic flickable up to setting the content width &amp;amp; size within C++ code &amp;amp; instantiate that from the QML side.&lt;/strike&gt;&lt;/p&gt;&lt;p&gt;2&lt;strike&gt;. Tack on Column &amp;amp; Repeater.&lt;/strike&gt;&lt;/p&gt;&lt;p&gt;2.5 Fix multithreading logic to have chunk loading happen efficiently enough to be useful.&lt;/p&gt;&lt;p&gt;&lt;strike&gt;3. Tack on list to manage chunk items.&lt;/strike&gt;&amp;nbsp;-&amp;gt; repeater already handles a list of delegates as SpectrogramItems - we can use this for a single connection on the root of the view.&lt;/p&gt;&lt;p&gt;4. &lt;strike&gt;Write logic to handle dynamic loading of chunks based on current view.&lt;/strike&gt;&lt;/p&gt;&lt;p&gt;5. &lt;strike&gt;Add back in border.&lt;/strike&gt;&lt;/p&gt;&lt;p&gt;6. Add back in time &amp;amp; freq axes (C++ versions).&lt;/p&gt;&lt;p&gt;7. Update to have this container own the button for file select? Probably not - maybe just have a way to update which recording the spectrogram is set to, so that the entire view is updated properly. I&lt;b&gt;nstead, put it in its own QML file.&lt;/b&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="1110" width="650" x="-460" y="-1100" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-18" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-13">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="WqRQkzSHvUjpf0JWD1Tm-6" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="SpectrogramItem :&amp;nbsp;QQuickPaintedItem" vertex="1">
           <mxGeometry height="138" width="350" x="270" y="-626" as="geometry" />
         </mxCell>
@@ -836,77 +797,10 @@
         <mxCell id="WqRQkzSHvUjpf0JWD1Tm-11" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;rounded=0;" value="A Qt subclass made simply to visualize a single spectrogram chunk. This gets placed within an Item in a flickable when the user scrolls such that this chunk would be visible on the screen." vertex="1">
           <mxGeometry height="70" width="320" x="280" y="-750" as="geometry" />
         </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;rounded=0;" value="A Qt subclass to simplify setting up a flickable&#39;s container size &amp;amp; shape to match that of the spectrogram it must encompass.&lt;div&gt;- should control size/shape details that need to be fixed based on spectrogram info, but allow enough control to support updating the UI size/shape as necessary? Not sure what that looks like/means just yet...&lt;/div&gt;&lt;div&gt;* Might be a class outside the flickable so we can set the axes &amp;amp; border of the spectrogram UI component.&lt;/div&gt;" vertex="1">
-          <mxGeometry height="111" width="480" x="680" y="-870" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-51" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-44" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-46">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-44" parent="1" style="html=1;whiteSpace=wrap;" value="«interface»&lt;br&gt;&lt;b&gt;SpectrogramView&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="260" x="-820" y="-290" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-50" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-44">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-690" y="-320" />
-              <mxPoint x="-690" y="-320" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-45" parent="1" style="html=1;whiteSpace=wrap;" value="«interface»&lt;br&gt;&lt;b&gt;std::shared_ptr&amp;lt;sigmf_io::Recording&amp;gt;&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="260" x="-850" y="-390" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-52" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-47">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-1140" y="-330" />
-              <mxPoint x="-1140" y="-330" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-54" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.75;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-44">
-          <mxGeometry relative="1" x="-0.0602" as="geometry">
-            <Array as="points">
-              <mxPoint x="-920" y="-350" />
-              <mxPoint x="-920" y="-252.5" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-46" parent="1" style="html=1;whiteSpace=wrap;" value="«interface»&lt;br&gt;&lt;b&gt;BurstRFBackend&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="260" x="-1240" y="-390" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-47" parent="1" style="html=1;whiteSpace=wrap;" value="«interface»&lt;br&gt;&lt;b&gt;SpectrogramBuilder&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="260" x="-1270" y="-290" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-48" parent="1" style="html=1;whiteSpace=wrap;" value="«interface»&lt;br&gt;&lt;b&gt;Button/FileDialog - File Select&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="260" x="-820" y="-520" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-49" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.543;entryY=0.082;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-45">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-710" y="-430" />
-              <mxPoint x="-708.8" y="-430" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-53" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.662;entryY=1.066;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-46">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-1067.88" y="-290" />
-              <mxPoint x="-1067.88" y="-290" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-56" edge="1" parent="1" source="WqRQkzSHvUjpf0JWD1Tm-55" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqRQkzSHvUjpf0JWD1Tm-46">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="WqRQkzSHvUjpf0JWD1Tm-55" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Do I still need the backend at all????&lt;div&gt;-&amp;gt; NO -&amp;gt; just have the thread spawn from spectrogram view&lt;/div&gt;" vertex="1">
-          <mxGeometry height="78" width="290" x="-1350" y="-540" as="geometry" />
-        </mxCell>
         <mxCell id="yQnxrD1-WJfMcAMAWXjC-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Race Conditions&lt;/h1&gt;&lt;p&gt;Current system dispatches chunks to be built on a separate thread, then get past back to the GUI thread to be set in the view. This creates complicated race conditions as a user can change the currently loaded file with a button press &amp;amp; file select while chunks are being rendered, which would cause hard to trace crashing.&lt;/p&gt;&lt;p&gt;To fix this, we should move the recording to a worker on the separate thread, so that file loading and rendering happen on the same thread. This would make it impossible for a recording to be changed at the same time a chunk is being loaded, and would make it easier to clear the current thread&#39;s state and start over with the new file.&lt;/p&gt;&lt;p&gt;Crashing is not common &amp;amp; happens inconsistently since it is currently hard to scroll fast/hard enough to have a user pick a file while the view is still telling chunks to render, but can still happen when a user uses the scroll wheel, as the renderer can&#39;t keep up with all of the chunk rendering dispatches being sent out.&lt;/p&gt;" vertex="1">
           <mxGeometry height="325" width="500" x="-1000" y="-1100" as="geometry" />
         </mxCell>
-        <mxCell id="ZT9pKeqw8YyLLvNcQ-K5-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;SpectrogramBackend v2&lt;/h1&gt;&lt;p&gt;Multithreading works, chunking logic works, dynamic UI works up to what&#39;s tested, and system is responsive.&amp;nbsp;&lt;/p&gt;&lt;p&gt;However, when the user quickly scrolls through the view, the view takes a long time to populate the screen. The main cause here is that the view schedules chunks as the user passes them in the main view. This means that when the user uses scrollbar to scroll quickly, it triggers hundreds of chunks to be rendered. These chunks are rendered in-order, meaning that the chunk the user actually settles on is queued behind a bunch of chunks the user scrolled past (that are no longer in view).&lt;/p&gt;&lt;p&gt;The solution here is to manage the SpectrogramBackend on the separate thread, and have it manage the list of chunks we should load.&lt;/p&gt;&lt;p&gt;FUTURE WORK: Each UI component tells BurstRFBackend to build a threadworker for it.&lt;/p&gt;&lt;p&gt;Process:&lt;/p&gt;&lt;p&gt;1. BurstRFBackend initializes thread/worker for SpectrogramBackend work to live on.&lt;/p&gt;&lt;p&gt;2. GUI sends a signal telling SpectrogramBackend to load a file from disk. (QML Dialogue Box emits &quot;set file&quot; signal with path to load).&lt;/p&gt;&lt;p&gt;3. Business logic works almost the same for the frontend - Call handleGenerateView and pass the current viewport configuration, receive signals to set/clear images based on the backend view&#39;s instructions.&lt;/p&gt;&lt;p&gt;4. Instead of immediately building the signal items as they are emitted, place the build requests in a queue. Before every build, check if the next item is stale (no longer in the current view) if yes, toss it out. This will reduce the number of stale builds that happen to near-zero.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;" vertex="1">
+        <mxCell id="ZT9pKeqw8YyLLvNcQ-K5-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;SpectrogramBackend v2&lt;/h1&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="450" width="480" x="220" y="-470" as="geometry" />
         </mxCell>
         <mxCell id="ZT9pKeqw8YyLLvNcQ-K5-11" edge="1" parent="1" source="ZT9pKeqw8YyLLvNcQ-K5-2" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="ZT9pKeqw8YyLLvNcQ-K5-3">

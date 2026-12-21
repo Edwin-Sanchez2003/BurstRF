@@ -211,6 +211,7 @@ double SpectrogramViewer::centerFrequencyHz() const
     return 0.0;
 }
 
+
 double SpectrogramViewer::msPerRow() const
 {
     if(!this->m_recording) return 0.0256;

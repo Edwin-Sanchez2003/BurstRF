@@ -10,6 +10,7 @@ This application is meant to be an MVP SigMF annotation editor.
 ## axes
 * ~~limit vertical height to have margins on top and bottom of spectrogram.~~
 
+* Look into using the Model class - implement in C++ to support frontend views?
 ---
 * refactor UI classes -> spectrogram UI class!!!
 * need to fix an issue with some smaller files not loading/crashing -> seems to be related to how spectrograms are generated? Smaller files causing crash because attempts to load more chunks than exists?

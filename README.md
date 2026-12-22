@@ -12,12 +12,15 @@ This application is meant to be an MVP SigMF annotation editor.
 
 * Look into using the Model class - implement in C++ to support frontend views?
 
+## Annotation Visuals
 1. ~Allow the user to select & edit a tag corresponding to the `core:label` field.~
 2. ~Allow existing boxes to be adjusted (click & drag).~
 3. ~Allow user to select & delete a bounding box.~
 4. Allow user to add a new bounding box.
-5. Add undo/redo capabilities??? (this will have to wait until backend annotation stuff gets worked out).
 
+### These after backend annotations are configured.
+5. Add undo/redo capabilities??? (this will have to wait until backend annotation stuff gets worked out).
+6. Add save capabilities...
 ---
 * refactor UI classes -> spectrogram UI class!!!
 * need to fix an issue with some smaller files not loading/crashing -> seems to be related to how spectrograms are generated? Smaller files causing crash because attempts to load more chunks than exists?

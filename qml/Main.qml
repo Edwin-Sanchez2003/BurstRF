@@ -244,16 +244,60 @@ ApplicationWindow {
             boxRepeater.model = boxes.slice(start, end);
         }
 
+        // Finds the original box object by its stable id (indices change when sorted)
+        function findBox(id) {
+            for (var i = 0; i < boxes.length; ++i) {
+                if (boxes[i].id === id) return boxes[i];
+            }
+            return null;
+        }
+
         // Writes a label to the original box data, which survives Repeater rebuilds
         function setLabel(id, text) {
-            boxes[id].label = text;
+            var b = findBox(id);
+            if (b) b.label = text;
+        }
+
+        // ---- Selection & deletion ----
+        property int selectedId: -1
+
+        function selectBox(id) {
+            selectedId = id;
+            forceActiveFocus();   // gives the overlay keyboard focus so it receives key presses
+        }
+
+        function deleteBox(id) {
+            // filter() keeps the array sorted by y and creates a new array,
+            // which triggers onBoxesChanged -> refresh()
+            boxes = boxes.filter(function(b) { return b.id !== id; });
+            selectedId = -1;
+        }
+
+        focus: true
+        Keys.onDeletePressed: {
+            if (selectedId >= 0) deleteBox(selectedId);
+        }
+
+        // Writes new geometry to the original box data, then re-sorts by y.
+        // Deferred with callLater so the delegate that just finished dragging
+        // is not destroyed inside its own mouse handler.
+        function commitGeometry(id, nx, ny, nw, nh) {
+            Qt.callLater(function() {
+                var b = findBox(id);
+                if (!b) return;
+                b.x = nx;
+                b.y = ny;
+                b.width = nw;
+                b.height = nh;
+                maxBoxHeight = Math.max(maxBoxHeight, nh);
+                boxes = boxes.slice().sort(function(a, c) { return a.y - c.y; });
+            });
         }
 
         onContentYChanged: refresh()
         onHeightChanged: refresh()
         onBoxesChanged: refresh()
 
-        // Only the boxes near the viewport exist as objects
         // Only the boxes near the viewport exist as objects
         Repeater {
             id: boxRepeater
@@ -263,24 +307,119 @@ ApplicationWindow {
                 id: boxRect
                 required property var modelData
 
-                x: modelData.x
-                y: modelData.y
-                width: modelData.width
-                height: modelData.height
+                // ---- Live geometry ----
+                // Separate properties so drag-resizing can update them without
+                // overwriting a binding to modelData.
+                property real bx: modelData.x
+                property real by: modelData.y
+                property real bw: modelData.width
+                property real bh: modelData.height
+
+                x: bx
+                y: by
+                width: bw
+                height: bh
 
                 color: Qt.rgba(1, 0, 0, 0.15)     // translucent red body
-                border.color: "red"                // solid red border
+                border.color: overlay.selectedId === modelData.id ? "white" : "red"
                 border.width: 2
 
-                // ---- Label settings ----
+                // ---- Resize settings ----
+                readonly property real minSize: 10
+                readonly property real cornerSize: 8
+                readonly property real edgeThickness: 6
+                property bool resizing: false
+                property real pressX: 0
+                property real pressY: 0
+                property real startX: 0
+                property real startY: 0
+                property real startW: 0
+                property real startH: 0
+
+                // Hover over the box (handles sit inside it, so this covers them)
+                HoverHandler {
+                    id: hover
+                }
+
+                // ---- Move settings ----
+                property bool moving: false
+                property real moveStartX: 0   // box position when the drag began
+                property real moveStartY: 0
+                property real moveDownX: 0    // pointer position when the drag began (content space)
+                property real moveDownY: 0
+
+                function beginMove(mouse, item) {
+                    overlay.selectBox(modelData.id);
+                    var p = item.mapToItem(overlay.contentItem, mouse.x, mouse.y);
+                    moveDownX = p.x;
+                    moveDownY = p.y;
+                    moveStartX = bx;
+                    moveStartY = by;
+                    moving = true;
+                }
+
+                function dragMove(mouse, item) {
+                    var p = item.mapToItem(overlay.contentItem, mouse.x, mouse.y);
+                    bx = moveStartX + (p.x - moveDownX);
+                    by = moveStartY + (p.y - moveDownY);
+                }
+
+                function endMove() {
+                    moving = false;
+                    overlay.commitGeometry(modelData.id, bx, by, bw, bh);
+                }
+
+                function beginResize(mouse, item) {
+                    overlay.selectBox(modelData.id);
+                    var p = item.mapToItem(overlay.contentItem, mouse.x, mouse.y);
+                    pressX = p.x;
+                    pressY = p.y;
+                    startX = bx;
+                    startY = by;
+                    startW = bw;
+                    startH = bh;
+                    resizing = true;
+                }
+
+                // l/r/t/b say which edges this handle moves
+                function dragResize(mouse, item, l, r, t, b) {
+                    var p = item.mapToItem(overlay.contentItem, mouse.x, mouse.y);
+                    var dx = p.x - pressX;
+                    var dy = p.y - pressY;
+
+                    var nx = startX, ny = startY, nw = startW, nh = startH;
+                    if (l) { nx = startX + dx; nw = startW - dx; }
+                    if (r) { nw = startW + dx; }
+                    if (t) { ny = startY + dy; nh = startH - dy; }
+                    if (b) { nh = startH + dy; }
+
+                    // Clamp to the minimum size, keeping the opposite edge fixed
+                    if (nw < minSize) {
+                        if (l) nx = startX + startW - minSize;
+                        nw = minSize;
+                    }
+                    if (nh < minSize) {
+                        if (t) ny = startY + startH - minSize;
+                        nh = minSize;
+                    }
+
+                    bx = nx;
+                    by = ny;
+                    bw = nw;
+                    bh = nh;
+                }
+
+                function endResize() {
+                    resizing = false;
+                    overlay.commitGeometry(modelData.id, bx, by, bw, bh);
+                }
+
+                // ---- Label ----
                 readonly property int labelHeight: 18
                 readonly property int labelPadding: 4
-                property int labelMaxWidth: 160     // label never grows past this
-                // Current label shown on screen. A QML property, so bindings update.
+                property int labelMaxWidth: 160
                 property string labelValue: modelData.label || "core:label"
 
-                // Label sits directly above the box, flush with its top-left corner.
-                // Stored on the shared data object so edits survive delegate recycling.
                 Rectangle {
                     id: labelBox
                     x: 0
@@ -292,7 +431,6 @@ ApplicationWindow {
                     color: "red"
                     clip: true
 
-                    // Measures the full text width so the label can size itself
                     Text {
                         id: measure
                         visible: false
@@ -300,7 +438,6 @@ ApplicationWindow {
                         font.pixelSize: 12
                     }
 
-                    // Shown with an ellipsis while the label is not being edited
                     Text {
                         id: labelText
                         visible: !labelEdit.activeFocus
@@ -313,14 +450,12 @@ ApplicationWindow {
                         font.pixelSize: 12
                     }
 
-                    // Always present so it can receive focus on click.
-                    // Transparent until focused, so the elided Text shows through.
                     TextInput {
                         id: labelEdit
                         anchors.verticalCenter: parent.verticalCenter
                         x: boxRect.labelPadding
                         width: labelBox.width - 2 * boxRect.labelPadding
-                        text: boxRect.labelValue    // initial value only; the user's typing takes over
+                        text: boxRect.labelValue
                         color: "white"
                         selectionColor: "white"
                         selectedTextColor: "red"
@@ -330,11 +465,141 @@ ApplicationWindow {
                         selectByMouse: true
 
                         onTextEdited: {
-                            boxRect.labelValue = text;             // updates the visible label now
-                            overlay.setLabel(boxRect.modelData.id, text);  // persists it
+                            boxRect.labelValue = text;
+                            overlay.setLabel(boxRect.modelData.id, text);
                         }
                         onEditingFinished: focus = false
                     }
+                }
+
+                // ---- Body drag: moves the whole box ----
+                // Sits under the corner and edge handles, so presses on those go to the handles.
+                MouseArea {
+                    id: bodyArea
+                    anchors.fill: parent
+                    visible: hover.hovered || boxRect.resizing || boxRect.moving
+                    cursorShape: Qt.SizeAllCursor
+                    onPressed: function(mouse) { boxRect.beginMove(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragMove(mouse, this);
+                    }
+                    onReleased: boxRect.endMove()
+                }
+
+                // ---- Corner handles: small squares, shown on hover ----
+
+                // Top-left
+                MouseArea {
+                    x: 0; y: 0
+                    width: boxRect.cornerSize; height: boxRect.cornerSize
+                    visible: hover.hovered || boxRect.resizing
+                    cursorShape: Qt.SizeFDiagCursor
+                    onPressed: function(mouse) { boxRect.beginResize(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragResize(mouse, this, true, false, true, false);
+                    }
+                    onReleased: boxRect.endResize()
+                    Rectangle { anchors.fill: parent; color: "white"; border.color: "red"; border.width: 1 }
+                }
+
+                // Top-right
+                MouseArea {
+                    x: boxRect.width - boxRect.cornerSize; y: 0
+                    width: boxRect.cornerSize; height: boxRect.cornerSize
+                    visible: hover.hovered || boxRect.resizing
+                    cursorShape: Qt.SizeBDiagCursor
+                    onPressed: function(mouse) { boxRect.beginResize(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragResize(mouse, this, false, true, true, false);
+                    }
+                    onReleased: boxRect.endResize()
+                    Rectangle { anchors.fill: parent; color: "white"; border.color: "red"; border.width: 1 }
+                }
+
+                // Bottom-left
+                MouseArea {
+                    x: 0; y: boxRect.height - boxRect.cornerSize
+                    width: boxRect.cornerSize; height: boxRect.cornerSize
+                    visible: hover.hovered || boxRect.resizing
+                    cursorShape: Qt.SizeBDiagCursor
+                    onPressed: function(mouse) { boxRect.beginResize(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragResize(mouse, this, true, false, false, true);
+                    }
+                    onReleased: boxRect.endResize()
+                    Rectangle { anchors.fill: parent; color: "white"; border.color: "red"; border.width: 1 }
+                }
+
+                // Bottom-right
+                MouseArea {
+                    x: boxRect.width - boxRect.cornerSize; y: boxRect.height - boxRect.cornerSize
+                    width: boxRect.cornerSize; height: boxRect.cornerSize
+                    visible: hover.hovered || boxRect.resizing
+                    cursorShape: Qt.SizeFDiagCursor
+                    onPressed: function(mouse) { boxRect.beginResize(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragResize(mouse, this, false, true, false, true);
+                    }
+                    onReleased: boxRect.endResize()
+                    Rectangle { anchors.fill: parent; color: "white"; border.color: "red"; border.width: 1 }
+                }
+
+                // ---- Edge handles: invisible strips along each side, between the corners ----
+
+                // Left
+                MouseArea {
+                    x: 0; y: boxRect.cornerSize
+                    width: boxRect.edgeThickness
+                    height: Math.max(0, boxRect.height - 2 * boxRect.cornerSize)
+                    visible: hover.hovered || boxRect.resizing
+                    cursorShape: Qt.SizeHorCursor
+                    onPressed: function(mouse) { boxRect.beginResize(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragResize(mouse, this, true, false, false, false);
+                    }
+                    onReleased: boxRect.endResize()
+                }
+
+                // Right
+                MouseArea {
+                    x: boxRect.width - boxRect.edgeThickness; y: boxRect.cornerSize
+                    width: boxRect.edgeThickness
+                    height: Math.max(0, boxRect.height - 2 * boxRect.cornerSize)
+                    visible: hover.hovered || boxRect.resizing
+                    cursorShape: Qt.SizeHorCursor
+                    onPressed: function(mouse) { boxRect.beginResize(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragResize(mouse, this, false, true, false, false);
+                    }
+                    onReleased: boxRect.endResize()
+                }
+
+                // Top
+                MouseArea {
+                    x: boxRect.cornerSize; y: 0
+                    width: Math.max(0, boxRect.width - 2 * boxRect.cornerSize)
+                    height: boxRect.edgeThickness
+                    visible: hover.hovered || boxRect.resizing
+                    cursorShape: Qt.SizeVerCursor
+                    onPressed: function(mouse) { boxRect.beginResize(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragResize(mouse, this, false, false, true, false);
+                    }
+                    onReleased: boxRect.endResize()
+                }
+
+                // Bottom
+                MouseArea {
+                    x: boxRect.cornerSize; y: boxRect.height - boxRect.edgeThickness
+                    width: Math.max(0, boxRect.width - 2 * boxRect.cornerSize)
+                    height: boxRect.edgeThickness
+                    visible: hover.hovered || boxRect.resizing
+                    cursorShape: Qt.SizeVerCursor
+                    onPressed: function(mouse) { boxRect.beginResize(mouse, this); }
+                    onPositionChanged: function(mouse) {
+                        if (pressed) boxRect.dragResize(mouse, this, false, false, false, true);
+                    }
+                    onReleased: boxRect.endResize()
                 }
             }
         } // end boxRepeater

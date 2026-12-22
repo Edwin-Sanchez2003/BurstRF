@@ -12,10 +12,11 @@ This application is meant to be an MVP SigMF annotation editor.
 
 * Look into using the Model class - implement in C++ to support frontend views?
 
-1. Allow the user to select & edit a tag corresponding to the `core:label` field.
-2. Allow existing boxes to be adjusted (click & drag).
-3. Allow user to select & delete a bounding box.
+1. ~Allow the user to select & edit a tag corresponding to the `core:label` field.~
+2. ~Allow existing boxes to be adjusted (click & drag).~
+3. ~Allow user to select & delete a bounding box.~
 4. Allow user to add a new bounding box.
+5. Add undo/redo capabilities??? (this will have to wait until backend annotation stuff gets worked out).
 
 ---
 * refactor UI classes -> spectrogram UI class!!!
@@ -31,6 +32,7 @@ This application is meant to be an MVP SigMF annotation editor.
     - ~make setters for Params!~
     - later, need to update params value-setting to consider all values when setting a parameter - if a user sets values out-of-order, the guards may not catch an issue (user sets noverlap before setting nperseg, and the values drift out-of-sync).
         - check at UI level or at the Params object level?...
+* For some reason the spectrogram scaling acts up when switching between files -> the dynamic range-picker is either not running properly when going between files or is not being run at all (using last file's range). Not sure what's up...
 
 * generated half of 0.1 - need to understand properly before continuing.
 * ~Add in File Select button for dataset.~

@@ -207,8 +207,8 @@ ApplicationWindow {
 
         // Pass all input through to 'flick' underneath:
         // a disabled item receives no mouse/touch events, so 'flick' gets every drag and wheel event.
-        enabled: false
-        interactive: false
+        enabled: true       // allows boxes to be clickable/editable
+        interactive: false  // allows mouse/touch events to pass through to spectrogram flickable underneath.
         clip: true
 
         // ---- Box data: MUST be sorted by y ascending ----
@@ -244,16 +244,23 @@ ApplicationWindow {
             boxRepeater.model = boxes.slice(start, end);
         }
 
+        // Writes a label to the original box data, which survives Repeater rebuilds
+        function setLabel(id, text) {
+            boxes[id].label = text;
+        }
+
         onContentYChanged: refresh()
         onHeightChanged: refresh()
         onBoxesChanged: refresh()
 
+        // Only the boxes near the viewport exist as objects
         // Only the boxes near the viewport exist as objects
         Repeater {
             id: boxRepeater
             model: []
 
             delegate: Rectangle {
+                id: boxRect
                 required property var modelData
 
                 x: modelData.x
@@ -261,11 +268,76 @@ ApplicationWindow {
                 width: modelData.width
                 height: modelData.height
 
-                color: Qt.rgba(1, 0, 0, 0.25)     // translucent red body
+                color: Qt.rgba(1, 0, 0, 0.15)     // translucent red body
                 border.color: "red"                // solid red border
                 border.width: 2
+
+                // ---- Label settings ----
+                readonly property int labelHeight: 18
+                readonly property int labelPadding: 4
+                property int labelMaxWidth: 160     // label never grows past this
+                // Current label shown on screen. A QML property, so bindings update.
+                property string labelValue: modelData.label || "core:label"
+
+                // Label sits directly above the box, flush with its top-left corner.
+                // Stored on the shared data object so edits survive delegate recycling.
+                Rectangle {
+                    id: labelBox
+                    x: 0
+                    y: -height
+                    height: boxRect.labelHeight
+                    width: Math.min(boxRect.labelMaxWidth,
+                                    boxRect.width,
+                                    measure.implicitWidth + 2 * boxRect.labelPadding)
+                    color: "red"
+                    clip: true
+
+                    // Measures the full text width so the label can size itself
+                    Text {
+                        id: measure
+                        visible: false
+                        text: boxRect.labelValue
+                        font.pixelSize: 12
+                    }
+
+                    // Shown with an ellipsis while the label is not being edited
+                    Text {
+                        id: labelText
+                        visible: !labelEdit.activeFocus
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: boxRect.labelPadding
+                        width: labelBox.width - 2 * boxRect.labelPadding
+                        text: boxRect.labelValue
+                        elide: Text.ElideRight
+                        color: "white"
+                        font.pixelSize: 12
+                    }
+
+                    // Always present so it can receive focus on click.
+                    // Transparent until focused, so the elided Text shows through.
+                    TextInput {
+                        id: labelEdit
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: boxRect.labelPadding
+                        width: labelBox.width - 2 * boxRect.labelPadding
+                        text: boxRect.labelValue    // initial value only; the user's typing takes over
+                        color: "white"
+                        selectionColor: "white"
+                        selectedTextColor: "red"
+                        font.pixelSize: 12
+                        clip: true
+                        opacity: activeFocus ? 1 : 0
+                        selectByMouse: true
+
+                        onTextEdited: {
+                            boxRect.labelValue = text;             // updates the visible label now
+                            overlay.setLabel(boxRect.modelData.id, text);  // persists it
+                        }
+                        onEditingFinished: focus = false
+                    }
+                }
             }
-        }
+        } // end boxRepeater
 
         // ---- Example data ----
         function generateExampleBoxes(count) {
@@ -276,7 +348,7 @@ ApplicationWindow {
                 var h = 40 + Math.random() * 120;
                 var w = 80 + Math.random() * 200;
                 var x = Math.random() * Math.max(0, flick.contentWidth - w);
-                list.push({ x: x, y: y, width: w, height: h });
+                list.push({ id: i, x: x, y: y, width: w, height: h });
                 maxH = Math.max(maxH, h);
                 // Advance y so the list stays sorted; gaps keep boxes apart
                 y += 20 + Math.random() * 150;

@@ -11,6 +11,12 @@ This application is meant to be an MVP SigMF annotation editor.
 * ~~limit vertical height to have margins on top and bottom of spectrogram.~~
 
 * Look into using the Model class - implement in C++ to support frontend views?
+
+1. Allow the user to select & edit a tag corresponding to the `core:label` field.
+2. Allow existing boxes to be adjusted (click & drag).
+3. Allow user to select & delete a bounding box.
+4. Allow user to add a new bounding box.
+
 ---
 * refactor UI classes -> spectrogram UI class!!!
 * need to fix an issue with some smaller files not loading/crashing -> seems to be related to how spectrograms are generated? Smaller files causing crash because attempts to load more chunks than exists?

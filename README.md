@@ -22,6 +22,7 @@ This application is meant to be an MVP SigMF annotation editor.
 5. Add undo/redo capabilities??? (this will have to wait until backend annotation stuff gets worked out).
 6. Add save capabilities...
 ---
+* There should almost be a bridge class/namespace that has static functions just for converting between the viewport's domain and the raw signal data domain.
 * refactor UI classes -> spectrogram UI class!!!
 * need to fix an issue with some smaller files not loading/crashing -> seems to be related to how spectrograms are generated? Smaller files causing crash because attempts to load more chunks than exists?
 * when tool/spectrogram crashes, an error message should be displayed to the user to copy/paste & send to me...

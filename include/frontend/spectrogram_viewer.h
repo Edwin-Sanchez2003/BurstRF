@@ -11,6 +11,7 @@
 #include <queue>
 #include <memory>
 #include <sigmf_io/recording.h>
+#include <sigmf_io/annotation.h>
 #include "backend/spectrogram_builder.h"
 
 /*
@@ -83,6 +84,8 @@ public:
     double centerFrequencyHz() const;
     double msPerRow() const;
 
+    // pulls annotations that overlap with the current viewport location.
+    Q_INVOKABLE std::vector<sigmf_io::Annotation> viewable_annotations(qreal contentY, qreal flickableHeight) const;
 
 private:
     // BurstRF-specific components

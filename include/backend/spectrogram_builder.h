@@ -77,10 +77,10 @@ public:
     // helper function to save the spectrogram for independent evaluation.
     bool saveAsPNG(const QImage& image, const QString& path);
 
-private:
     // returns sample_start, sample_count based on the set parameters.
     std::optional<std::pair<size_t, size_t>> chunkIndexToSampleBounds(const size_t chunk_index) const;
 
+private:
     // helper function to generate a placeholder spectrogram chunk when there's no recording.
     QImage generatePlaceholder() const;
 

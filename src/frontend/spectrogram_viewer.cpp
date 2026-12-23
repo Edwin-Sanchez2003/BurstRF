@@ -9,10 +9,13 @@
 #include <QDebug>
 
 #include <set>
+#include <vector>
 #include <memory>
 #include <cstdint>
 #include <iterator>
 #include <algorithm>
+#include <optional>
+#include <utility>
 #include "sigmf_io/recording.h"
 #include "backend/spectrogram_builder.h"
 
@@ -191,6 +194,34 @@ void SpectrogramViewer::handleGenerateView(const qreal contentY, const qreal fli
     this->current_chunks = std::move(new_chunks);
 }
 
+// finds & returns the annotations that correspond to the currently selected chunks, on demand.
+std::vector<sigmf_io::Annotation> SpectrogramViewer::viewable_annotations(qreal contentY, qreal flickableHeight) const
+{
+    // 1. convert contentY & flickableHeight to a set of chunks.
+    std::set<size_t> new_chunks = this->viewToChunks(contentY, flickableHeight);
+
+    // 2. convert chunks to a sample start & count.
+    std::vector<sigmf_io::Annotation> anns;
+    for(size_t chunk_idx : new_chunks) {
+        // get the number of samples to read - if no more samples available, return placeholder.
+        std::optional<std::pair<size_t, size_t>> bounds = this->m_spec_builder.chunkIndexToSampleBounds(chunk_idx);
+        if(!bounds) continue;
+
+        // get annotations corresponding to this chunk.
+        size_t sample_start = bounds.value().first;
+        size_t sample_count = bounds.value().second;
+        size_t sample_stop = sample_start + sample_count;
+        std::vector<sigmf_io::Annotation> chunk_anns = this->m_recording->meta.get_annotations_in_range(static_cast<int64_t>(sample_start), static_cast<int64_t>(sample_stop));
+
+        // add them to the array.
+        anns.insert(anns.end(), chunk_anns.begin(), chunk_anns.end());
+    }
+
+    // TODO: This should be a list of annotations that QML can handle!
+    // wrap in a QObject & provide functions to convert annotation bounds to viewport bounds.
+    return anns;
+}
+
 
 double SpectrogramViewer::sampleRateSps() const
 {
@@ -217,4 +248,3 @@ double SpectrogramViewer::msPerRow() const
     if(!this->m_recording) return 0.0256;
     return static_cast<double>(this->m_spec_builder.params().nperseg()) * 1'000.0 / this->sampleRateSps();
 }
-

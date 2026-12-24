@@ -19,13 +19,13 @@ This application is meant to be an MVP SigMF annotation editor.
 4. Allow user to add a new bounding box.
 
 ### Building Backend
-1. Load entire file's vector of `sigmf_io::Annotation`s.
-2. Convert them, at file load time, to `QAnnotations` (pass `sigmf_io::Annotation` reference to `QAnnotation` object at construction).
+1. ~Load entire file's vector of `sigmf_io::Annotation`s.~
+2. ~Convert them, at file load time, to `QAnnotations` (pass `sigmf_io::Annotation` copy to `QAnnotation` object at construction).~
 
-> **NOTE:** When the frontend writes/updates the bounding box for a QAnnotation, instead of writing values on the QAnnotation object, it should immediately convert from the UI coordinate system to the RF coordinate system, then save the change to the reference of the `sigmf_io::Annotation` it owns.
+> **NOTE:** When the frontend writes/updates the bounding box for a QAnnotation, instead of writing values on the QAnnotation object, it should immediately convert from the UI coordinate system to the RF coordinate system, then save the change to the copy of the `sigmf_io::Annotation` it owns.
 
-3. Store the QAnnotations in a QList, so the QML side understands it.
-4. On SpecViewer, expose the `QList<QAnnotation>`s to the frontend for editing.
+3. ~Store the QAnnotations in a QList, so the QML side understands it.~
+4. ~On SpecViewer, expose the `QList<QAnnotation>`s to the frontend for editing.~
 5. Expose the correct functions/properties on `QAnnotation` to get/set values from the frontend.
 6. When the user hits the **save** button, write the `sigmf_io::Annotations` back to disk.
 

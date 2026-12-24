@@ -78,6 +78,8 @@ qt_add_qml_module(appBurstRF
         src/frontend/spectrogram_item.cpp
         include/frontend/spectrogram_viewer.h
         src/frontend/spectrogram_viewer.cpp
+        include/frontend/q_annotation.h
+        src/frontend/q_annotation.cpp
 )
 
 set_source_files_properties(qml/theme/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

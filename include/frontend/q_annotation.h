@@ -2,16 +2,19 @@
 #define ANNOTATION_H
 
 #include <QObject>
-#include "sigmf_io/annotation.h"
 
-class Annotation : public QObject
+#include <sigmf_io/annotation.h>
+
+class QAnnotation : public QObject
 {
     Q_OBJECT
 public:
-    Annotation(QObject *parent = nullptr, sigmf_io::Annotation& ann);
+    QAnnotation(sigmf_io::Annotation a, QObject *parent = nullptr);
 
-private:
-    sigmf_io::Annotation& ann;
+
+public:
+    // Data
+    sigmf_io::Annotation ann;
 
 signals:
 };

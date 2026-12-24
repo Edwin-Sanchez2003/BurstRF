@@ -1,7 +1,9 @@
 #ifndef SPECTROGRAM_VIEWER_H
 #define SPECTROGRAM_VIEWER_H
+#include "backend/spectrogram_builder.h"
 
 #include <QUrl>
+#include <QList>
 #include <QString>
 #include <QObject>
 #include <QThread>
@@ -12,7 +14,8 @@
 #include <memory>
 #include <sigmf_io/recording.h>
 #include <sigmf_io/annotation.h>
-#include "backend/spectrogram_builder.h"
+
+#include "frontend/q_annotation.h"
 
 /*
  * SpectrogramViewer:
@@ -53,12 +56,16 @@ class SpectrogramViewer : public QObject
     Q_PROPERTY(double centerFrequencyHz READ centerFrequencyHz NOTIFY centerFrequencyHzChanged)
     Q_PROPERTY(double sampleRateSps READ sampleRateSps NOTIFY sampleRateSpsChanged)
     Q_PROPERTY(double msPerRow READ msPerRow NOTIFY msPerRowChanged)
+    Q_PROPERTY(QList<QAnnotation*> q_anns READ anns NOTIFY annotationsLoaded)
 public:
     explicit SpectrogramViewer(QObject* parent = nullptr);
     ~SpectrogramViewer() override;
 
     // Loads a SigMF Metadata file, given a QUrl.
     Q_INVOKABLE bool loadFile(const QUrl &url);
+
+    // Called to save annotation modifications back to disk.
+    Q_INVOKABLE void save() const;
 
     // Identifies which chunks to load & initiates load requests to worker thread.
     Q_INVOKABLE void handleGenerateView(qreal contentY, qreal flickableHeight);
@@ -84,12 +91,12 @@ public:
     double centerFrequencyHz() const;
     double msPerRow() const;
 
-    // pulls annotations that overlap with the current viewport location.
-    Q_INVOKABLE std::vector<sigmf_io::Annotation> viewable_annotations(qreal contentY, qreal flickableHeight) const;
+    QList<QAnnotation*> anns() const { return this->q_anns; }
 
 private:
     // BurstRF-specific components
     std::shared_ptr<sigmf_io::Recording> m_recording;
+    QList<QAnnotation*> q_anns;
     burstrf::SpectrogramBuilder m_spec_builder;
 
     // tracks the currently displayed chunks as indices.
@@ -117,10 +124,12 @@ signals:
     void centerFrequencyHzChanged();
     void msPerRowChanged();
 
-
     void requestChunk(size_t chunk_index);
     void chunkReady(size_t chunk_index, const QImage &img);
     void clearChunk(size_t chunk_index);
+
+    // Annotation signals
+    void annotationsLoaded();
 };
 
 #endif // SPECTROGRAM_VIEWER_H

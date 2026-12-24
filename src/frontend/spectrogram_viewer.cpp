@@ -87,7 +87,31 @@ bool SpectrogramViewer::loadFile(const QUrl &url)
     emit chunkWidthChanged();
     emit chunkHeightChanged();
     emit currentFileDescriptorChanged();
+
+    // TODO: Move all of this into its own class -> AnnotationHandler?
+    // Construct QAnnotations list & notify GUI.
+    qDeleteAll(this->q_anns);                           // deletes the old QAnnotation objects (if they exist).
+    this->q_anns.clear();                               // clears out the old pointers we just deleted.
+    for(const sigmf_io::Annotation& ann : this->m_recording->meta.annotations())
+        this->q_anns.push_back(new QAnnotation(ann, this));
+    emit annotationsLoaded();
+
     return true;
+}
+
+// Called to save annotation modifications back to disk.
+void SpectrogramViewer::save() const
+{
+    // Clear existing list of annotations from metatdata.
+    for(size_t i = 0; i < this->m_recording->meta.annotations().size(); i++)
+        this->m_recording->meta.remove_annotation(i);
+
+    // Insert live list of annotations (add_annotation places them in sort-order).
+    for (QAnnotation* q_ann : this->q_anns)
+        this->m_recording->meta.add_annotation(q_ann->ann);
+
+    // Call save on recording/metadata object.
+    this->m_recording->meta.save(this->m_recording->meta_path(), true); // file_path, overwrite=true
 }
 
 
@@ -97,12 +121,16 @@ void SpectrogramViewer::clearRecording()
     this->m_recording.reset();
     this->m_spec_builder.clearRecording();
 
+    qDeleteAll(this->q_anns);     // deletes the old QAnnotation objects (if they exist).
+    this->q_anns.clear();   // clears out the old pointers we just deleted.
+
     // tell GUI that recording has been cleared.
     emit chunkCountChanged();
     emit rowCountChanged();
     emit chunkWidthChanged();
     emit chunkHeightChanged();
     emit currentFileDescriptorChanged();
+    emit annotationsLoaded();
 }
 
 
@@ -192,34 +220,6 @@ void SpectrogramViewer::handleGenerateView(const qreal contentY, const qreal fli
 
     // 6. Set the current chunks.
     this->current_chunks = std::move(new_chunks);
-}
-
-// finds & returns the annotations that correspond to the currently selected chunks, on demand.
-std::vector<sigmf_io::Annotation> SpectrogramViewer::viewable_annotations(qreal contentY, qreal flickableHeight) const
-{
-    // 1. convert contentY & flickableHeight to a set of chunks.
-    std::set<size_t> new_chunks = this->viewToChunks(contentY, flickableHeight);
-
-    // 2. convert chunks to a sample start & count.
-    std::vector<sigmf_io::Annotation> anns;
-    for(size_t chunk_idx : new_chunks) {
-        // get the number of samples to read - if no more samples available, return placeholder.
-        std::optional<std::pair<size_t, size_t>> bounds = this->m_spec_builder.chunkIndexToSampleBounds(chunk_idx);
-        if(!bounds) continue;
-
-        // get annotations corresponding to this chunk.
-        size_t sample_start = bounds.value().first;
-        size_t sample_count = bounds.value().second;
-        size_t sample_stop = sample_start + sample_count;
-        std::vector<sigmf_io::Annotation> chunk_anns = this->m_recording->meta.get_annotations_in_range(static_cast<int64_t>(sample_start), static_cast<int64_t>(sample_stop));
-
-        // add them to the array.
-        anns.insert(anns.end(), chunk_anns.begin(), chunk_anns.end());
-    }
-
-    // TODO: This should be a list of annotations that QML can handle!
-    // wrap in a QObject & provide functions to convert annotation bounds to viewport bounds.
-    return anns;
 }
 
 

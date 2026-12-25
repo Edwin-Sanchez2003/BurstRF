@@ -130,3 +130,19 @@ void QAnnotation::setHeight(qreal height)
     // height adjusts sample_count.
     this->ann.set_sample_count(sample_count);
 }
+
+
+QString QAnnotation::label() const
+{
+    std::optional<std::string> label = this->ann.label();
+    if(label.has_value())
+        return QString::fromStdString(label.value());
+
+    return QString("");
+}
+
+
+void QAnnotation::setLabel(QString label)
+{
+    this->ann.set_label(label.toStdString());
+}

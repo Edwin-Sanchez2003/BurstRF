@@ -2,6 +2,8 @@
 #define ANNOTATION_H
 
 #include <QObject>
+#include <QString>
+#include <cstdint>
 
 #include <sigmf_io/annotation.h>
 
@@ -29,6 +31,10 @@ public:
     void setY(qreal y);
     void setWidth(qreal width);
     void setHeight(qreal height);
+
+    // get/set core:label field.
+    QString label() const;
+    void setLabel(QString label);
 
 public:
     // Data

@@ -1,6 +1,8 @@
 #include "frontend/q_annotation.h"
 
 #include <optional>
+#include <cmath>
+#include <cstdint>
 
 #include <sigmf_io/annotation.h>
 
@@ -80,25 +82,51 @@ qreal QAnnotation::height() const
 }
 
 
-void QAnnotation::setX()
+void QAnnotation::setX(qreal x)
 {
+    // converts horizontal pixel coordinate (x value) -> hz.
+    // divide by the spectrogram width to get a fraction of the capture span,
+    // multiply by the sample rate, then offset by the bottom edge of the capture span.
+    double capture_lower_edge_hz = this->center_frequency_hz - (this->sample_rate_sps / 2);
+    double freq_lower_edge_hz = ((x / this->spectrogram_width) * this->sample_rate_sps) + capture_lower_edge_hz;
 
+    this->ann.set_freq_lower_edge(freq_lower_edge_hz);
 }
 
 
-void QAnnotation::setY()
+void QAnnotation::setY(qreal y)
 {
-
+    // converts vertical pixel coordinate (y value) -> sample index.
+    // divide by pixels per row to get a row index, then multiply by the hop to get samples.
+    double sample_start_d = y * static_cast<double>(this->spectrogram_width);
+    this->ann.set_sample_start(static_cast<int64_t>(std::llround(sample_start_d)));
 }
 
 
-void QAnnotation::setWidth()
+void QAnnotation::setWidth(qreal width)
 {
+    // width (pixels) -> hz span -> upper edge, anchored at the lower edge.
+    std::optional<double> freq_lower_edge = this->ann.freq_lower_edge();
 
+    // no lower edge to anchor to, so there's no meaningful width to apply.
+    if(!freq_lower_edge.has_value())
+        return;
+
+    // converts width to hz & offsets by freq_lower_edge to get upper edge.
+    double hz_per_pixel = this->sample_rate_sps / this->spectrogram_width;
+    double freq_upper_edge_hz = freq_lower_edge.value() + (static_cast<double>(width) * hz_per_pixel);
+    this->ann.set_freq_upper_edge(freq_upper_edge_hz);
 }
 
 
-void QAnnotation::setHeight()
+void QAnnotation::setHeight(qreal height)
 {
+    // height (pixels) -> rows -> samples, anchored at sample_start.
+    double d_sample_count = static_cast<double>(height) * static_cast<double>(this->spectrogram_width);
 
+    // a negative height isn't meaningful for a sample count.
+    int64_t sample_count = std::max<int64_t>(0, static_cast<int64_t>(std::llround(d_sample_count)));
+
+    // height adjusts sample_count.
+    this->ann.set_sample_count(sample_count);
 }

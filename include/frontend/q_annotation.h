@@ -25,10 +25,10 @@ public:
     qreal width() const;
     qreal height() const;
 
-    void setX();
-    void setY();
-    void setWidth();
-    void setHeight();
+    void setX(qreal x);
+    void setY(qreal y);
+    void setWidth(qreal width);
+    void setHeight(qreal height);
 
 public:
     // Data

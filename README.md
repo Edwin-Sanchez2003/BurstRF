@@ -30,6 +30,7 @@ This application is meant to be an MVP SigMF annotation editor.
 6. When the user hits the **save** button, write the `sigmf_io::Annotations` back to disk.
 
 * `sigmf_io::Metadata` -> no way to clear all existing annotations or replace all or reference annotations directly... may be a problem when trying to write changes back to disk.
+* `sigmf_io::Metadata` -> provide freq_bottom & freq_top of the capture for the user.
 
 ### These after backend annotations are configured.
 5. Add undo/redo capabilities??? (this will have to wait until backend annotation stuff gets worked out).

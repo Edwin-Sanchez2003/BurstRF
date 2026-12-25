@@ -93,7 +93,8 @@ bool SpectrogramViewer::loadFile(const QUrl &url)
     qDeleteAll(this->q_anns);                           // deletes the old QAnnotation objects (if they exist).
     this->q_anns.clear();                               // clears out the old pointers we just deleted.
     for(const sigmf_io::Annotation& ann : this->m_recording->meta.annotations())
-        this->q_anns.push_back(new QAnnotation(ann, this));
+        this->q_anns.push_back(new QAnnotation(
+            this->centerFrequencyHz(), this->sampleRateSps(), this->m_spec_builder.params().spectrogram_chunk_width(), ann, this));
     emit annotationsLoaded();
 
     return true;
@@ -121,8 +122,8 @@ void SpectrogramViewer::clearRecording()
     this->m_recording.reset();
     this->m_spec_builder.clearRecording();
 
-    qDeleteAll(this->q_anns);     // deletes the old QAnnotation objects (if they exist).
-    this->q_anns.clear();   // clears out the old pointers we just deleted.
+    qDeleteAll(this->q_anns);   // deletes the old QAnnotation objects (if they exist).
+    this->q_anns.clear();       // clears out the old pointers we just deleted.
 
     // tell GUI that recording has been cleared.
     emit chunkCountChanged();

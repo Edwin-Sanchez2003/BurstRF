@@ -80,7 +80,6 @@ ApplicationWindow {
                 timeAxis.scrollOffsetPx = flick.contentY
                 timeAxis.viewportPx = flick.height
                 timeAxis.msPerRow = specViewer.msPerRow
-                overlay.generateExampleBoxes(100)
             } else {
                 console.log("Failed to load file!")
             }
@@ -603,26 +602,6 @@ ApplicationWindow {
                 }
             }
         } // end boxRepeater
-
-        // ---- Example data ----
-        function generateExampleBoxes(count) {
-            var list = [];
-            var y = 50;
-            var maxH = 0;
-            for (var i = 0; i < count; ++i) {
-                var h = 40 + Math.random() * 120;
-                var w = 80 + Math.random() * 200;
-                var x = Math.random() * Math.max(0, flick.contentWidth - w);
-                list.push({ id: i, x: x, y: y, width: w, height: h });
-                maxH = Math.max(maxH, h);
-                // Advance y so the list stays sorted; gaps keep boxes apart
-                y += 20 + Math.random() * 150;
-            }
-            maxBoxHeight = maxH;
-            boxes = list;   // triggers refresh() via onBoxesChanged
-        }
-
-        Component.onCompleted: generateExampleBoxes(10)
     }
 
     Connections {

@@ -7,10 +7,15 @@
 #include <sigmf_io/annotation.h>
 
 
-QAnnotation::QAnnotation(double center_freq, double sample_rate, size_t spec_width, sigmf_io::Annotation a, QObject *parent)
-    : center_frequency_hz{center_freq}, sample_rate_sps{sample_rate}, spectrogram_width{spec_width}, ann{a}, QObject{parent}
+QAnnotation::QAnnotation(int id, double center_freq, double sample_rate, size_t spec_width, sigmf_io::Annotation a, QObject *parent)
+    : id_{id}, center_frequency_hz{center_freq}, sample_rate_sps{sample_rate}, spectrogram_width{spec_width}, ann{a}, QObject{parent}
 {}
 
+
+int QAnnotation::id() const
+{
+    return this->id_;
+}
 
 qreal QAnnotation::x() const
 {

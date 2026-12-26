@@ -26,7 +26,10 @@ This application is meant to be an MVP SigMF annotation editor.
 
 3. ~Store the QAnnotations in a QList, so the QML side understands it.~
 4. ~On SpecViewer, expose the `QList<QAnnotation>`s to the frontend for editing.~
-5. Expose the correct functions/properties on `QAnnotation` to get/set values from the frontend.
+5. ~Expose the correct functions/properties on `QAnnotation` to get/set values from the frontend.~
+
+> NEXT: Map backend properties & array to frontend...
+
 6. When the user hits the **save** button, write the `sigmf_io::Annotations` back to disk.
 
 * `sigmf_io::Metadata` -> no way to clear all existing annotations or replace all or reference annotations directly... may be a problem when trying to write changes back to disk.
